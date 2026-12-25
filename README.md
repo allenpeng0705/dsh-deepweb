@@ -14,8 +14,6 @@
 
 Official Oasis: [oasiswww.com](https://www.oasiswww.com/) · [Get Started](https://www.oasiswww.com/start/) · [Photopea study](https://www.oasiswww.com/spatial/photopea/) · [Print Studio](https://www.oasiswww.com/print/) · [Playwright guide](https://www.oasiswww.com/library/#playwright) · [Spatial Protocol](https://www.oasiswww.com/spatial/protocol/)
 
-> Oasis is **Pre-Alpha**, independent of Chromium/WebKit/Gecko, and distributed under a proprietary pre-alpha evaluation license. Its web-platform coverage is partial. Review the license before redistribution or production use. The source-backed investigation is in `docs/OASIS_RESEARCH.md`.
-
 ## Native Photopea painting
 
 ![Aurora over the Fjord — native Oasis painting](docs/assets/photopea-native-painting.png)

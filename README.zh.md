@@ -14,8 +14,6 @@
 
 Oasis 官方：[oasiswww.com](https://www.oasiswww.com/) · [开始使用](https://www.oasiswww.com/start/) · [Photopea 研究](https://www.oasiswww.com/spatial/photopea/) · [Print Studio](https://www.oasiswww.com/print/) · [Playwright 指南](https://www.oasiswww.com/library/#playwright) · [空间协议](https://www.oasiswww.com/spatial/protocol/)
 
-> Oasis 处于 **Pre-Alpha** 阶段，独立于 Chromium/WebKit/Gecko，并依据专有的 Pre-Alpha 评估许可证分发。其对 Web 平台的覆盖并不完整。在再分发或投入生产使用前，请先审阅该许可证。基于源码的调查见 `docs/OASIS_RESEARCH.md`。
-
 <a id="native-photopea-painting"></a>
 
 ## 原生 Photopea 绘画
