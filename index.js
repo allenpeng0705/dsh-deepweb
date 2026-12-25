@@ -1043,7 +1043,7 @@ export function apply(ctx, rawConfig) {
       {
         name: 'deepweb-playwright-testing',
         file: 'deepweb-playwright-testing.md',
-        description: 'Use for the Playwright compatibility path inside an DeepWeb session: locators, Node assert, inline and file-based scripts, and Playwright limits. Prefer deepweb_native for DeepWeb-native capabilities. Load deepweb-browser first.',
+        description: 'Use for the Playwright compatibility path inside a DeepWeb session: locators, Node assert, inline and file-based scripts, and Playwright limits. Prefer deepweb_native for DeepWeb-native capabilities. Load deepweb-browser first.',
       },
       {
         name: 'deepweb-print-publishing',

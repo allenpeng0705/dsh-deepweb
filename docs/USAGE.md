@@ -182,7 +182,7 @@ deepweb_native action=call sessionId=native method=DeepWeb.strokeBatch params={h
 deepweb_native action=capture sessionId=native path=grid.png params={handle:"@eCanvas",revision:"<rev>",grid:"10x10"}
 ```
 
-Native methods include `stroke`, `strokeBatch`, `clickPoint`, `captureViewportImage` with grid, `findInScene`, `diffSpatialScene`, `selectOption`, `hoverHandle`, `drag`, `fillForm`, `setInputFiles`, `setDownloadBehavior`, `listDownloads`, `scrollToHandle`, and more. `action=call` accepts `DeepWeb.*` methods only; use `deepweb_browser action=cdp` for standard CDP domains. Native file inputs and download paths are workspace-guarded. Native handles/revisions are separate from `deepweb_browser`; load the `deepweb-native` skill for the full method list and painting recipe.
+Native methods include `stroke`, `strokeBatch`, `clickPoint`, `captureViewportImage` with grid, `findInScene`, `diffSpatialScene`, `selectOption`, `hoverHandle`, `drag`, `fillForm`, `setInputFiles`, `setDownloadBehavior`, `listDownloads`, `scrollToHandle`, and more. `action=call` accepts `DeepWeb.*` or bare native method names; use `deepweb_browser action=cdp` for standard CDP domains. Native file inputs and download paths are workspace-guarded. Native handles/revisions are separate from `deepweb_browser`; load the `deepweb-native` skill for the full method list and painting recipe.
 
 See [PHOTOPEA_NATIVE_PAINTING.md](PHOTOPEA_NATIVE_PAINTING.md) for a complete 583-stroke Photopea painting made through `deepweb_native` only.
 
@@ -224,7 +224,7 @@ deepweb_browser action=open url=https://example.com sessionId=exports options={d
 deepweb_browser action=downloads
 ```
 
-The action copies captured files into the session `downloadsDir` and returns workspace paths, byte sizes, and MIME types. DeepWeb's raw `DeepWeb.listDownloads` is still available through `cdp`, but it may report Playwright's temporary artifact paths; prefer `downloads` for workspace files.
+The action copies captured files into the session `downloadsDir` and returns workspace paths, byte sizes, and MIME types. The raw `DeepWeb.listDownloads` method is still available through `cdp`, but it may report Playwright's temporary artifact paths; prefer `downloads` for workspace files.
 
 ## Visual QA
 
@@ -296,7 +296,7 @@ They are model-facing operating guides and are not replacements for this documen
 - Upload and output paths must stay inside the session workspace by default. Existing symlink targets are rejected for writing.
 - Password/OTP-like values are redacted from SDL, diffs, and structured snapshots. This is structural best-effort redaction; do not echo secrets through `eval`, `html`, `playwright`, or tool text.
 - New pages/contexts and download redirection are blocked through Playwright/CDP escape hatches so they cannot bypass the request policy or workspace guard.
-- `deepweb_native action=call` accepts only `DeepWeb.*` methods; native file inputs and download paths are workspace-guarded.
+- `deepweb_native action=call` accepts `DeepWeb.*` or bare native method names; native file inputs and download paths are workspace-guarded.
 - Native `blockedHostnames` checks cover the launch/open URL only; the native CDP server does not support `Network.setBlockedURLs`. Use `deepweb_browser` when full redirect/subresource hostname blocking is required.
 
 ## Common errors and recovery

@@ -59,7 +59,7 @@ profiles and spacing control.
   (16 four-point stars + 5 large sparkles); 57 snow highlights; 64 teal water-reflection
   dashes; 24 moon-reflection dashes; 36 framing-pine strokes (6 trees × 6 strokes); 32 small
   pine strokes; 40 pine rim-light strokes; 34 final water ripples.
-- Largest single batch: 100 strokes (faint stars). Every batch was an `DeepWeb.strokeBatch` call
+- Largest single batch: 100 strokes (faint stars). Every batch was a `DeepWeb.strokeBatch` call
   inside the native session; the last returned revision was
   `browser-navigation-1:s155673:w9688:g21559:p3222:v0:f`.
 

@@ -13,7 +13,7 @@ Load `deepweb-browser` first. Use this skill to extract **tables, cards, lists, 
    Use `find` with `rect`, `within` (handle + revision), `visibleOnly`, `minWidth`, and `minHeight` to narrow the region or candidates first.
 3. **Choose the extraction method.**
    - Stable DOM/table: use the `playwright` action with `page.locator(...)` or `page.evaluate(...)`.
-   - Visual/text-only content: use `observe`/`find` with `includeSnapshot:true`.
+   - Visual/text-only content: use `observe` with `includeSnapshot:true`, then search the returned nodes.
 4. **Extract a small sample first.** Verify field names, units, dates, and empty values before looping.
 5. **Handle pagination or infinite scroll.** Use `scroll_to`, `scroll`, `wait`, or Playwright locators. Detect the end explicitly.
 6. **Validate** row count, required fields, uniqueness, and a sample of first/last rows. Assert, do not assume.

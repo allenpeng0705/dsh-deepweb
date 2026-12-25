@@ -27,7 +27,7 @@ deepweb_native action=call sessionId=native method=DeepWeb.observeSpatialScene p
 deepweb_native action=find sessionId=native params={query:"New...",kind:"BUTTON"}
 ```
 
-`observe` returns a revision and SDL sketch. `find` returns handles and geometry. Use the native revision for native actions; it is not interchangeable with an `deepweb_browser` revision.
+`observe` returns a revision and SDL sketch. `find` returns handles and geometry. Use the native revision for native actions; it is not interchangeable with a `deepweb_browser` revision.
 
 ## Native painting: strokeBatch
 
@@ -85,7 +85,7 @@ deepweb_native action=capture sessionId=native path=.deepweb/exports/canvas-grid
 
 Use `deepweb_native action=capture` to save image data to a workspace file; generic `call` omits base64 image data.
 
-`deepweb_native action=call` accepts `DeepWeb.*` methods only. Use `deepweb_browser action=cdp` for standard `Page.*`, `Runtime.*`, `DOM.*`, `Network.*`, and `Input.*` domains. Native `DeepWeb.setInputFiles` files and `DeepWeb.setDownloadBehavior` download paths are resolved through the same workspace path guard as the rest of the plugin.
+`deepweb_native action=call` accepts `DeepWeb.*` or bare native method names. Use `deepweb_browser action=cdp` for standard `Page.*`, `Runtime.*`, `DOM.*`, `Network.*`, and `Input.*` domains. Native `DeepWeb.setInputFiles` files and `DeepWeb.setDownloadBehavior` download paths are resolved through the same workspace path guard as the rest of the plugin.
 
 ## Native vs Playwright
 

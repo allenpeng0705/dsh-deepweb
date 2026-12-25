@@ -20,7 +20,7 @@ deepweb_browser action=select handle=@e5 revision=<revision> options={label:"Blu
 deepweb_browser action=press key=Enter
 ```
 
-For dialogs, observe after opening. If a fixed-position/z-index dialog intercepts pointer events over its own child, that is an DeepWeb pre-alpha hit-testing limitation. Use in-flow UI, `eval`, or handoff. Do not keep retrying a click that DeepWeb reports as occluded.
+For dialogs, observe after opening. If a fixed-position/z-index dialog intercepts pointer events over its own child, that is a DeepWeb pre-alpha hit-testing limitation. Use in-flow UI, `eval`, or handoff. Do not keep retrying a click that DeepWeb reports as occluded.
 
 ## Scroll and offscreen targets
 
@@ -40,7 +40,7 @@ Use `drag` with either handle endpoints or viewport coordinates:
 deepweb_browser action=drag revision=<revision> options={from:{x:40,y:60},to:{x:200,y:150},steps:8}
 ```
 
-Take a surgical screenshot when pixels matter. SDL does not describe canvas interiors. The plugin has no dedicated pen-pressure stroke action; use Playwright/CDP or the native DeepWeb CLI/SDK if a task requires W3C pen semantics.
+Take a surgical screenshot when pixels matter. SDL does not describe canvas interiors. The `deepweb_browser` actions have no dedicated pen-pressure stroke; for W3C pen semantics use `deepweb_native` with `DeepWeb.stroke` or `DeepWeb.strokeBatch`.
 
 ## Visual QA
 

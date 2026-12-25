@@ -74,7 +74,7 @@ return 'assertions passed'
 
 Reusable Playwright bodies can live in the workspace and run with `options.file`, for example `deepweb_browser action=playwright options={file:"tests/login.playwright.js"}`. A file is an async function body, not a standalone module; use `await import(...)` inside it for additional Node modules.
 
-For an DeepWeb CDP call, use `cdp.send(...)` inside that snippet or the `cdp` action. For example, after an `observe`, `return await cdp.send('DeepWeb.observeSpatialScene', { mode: 'viewport', includeSnapshot: true })` returns structured `cssRect` and `viewportRect` geometry. Use Playwright locators when a selector is stable; use SDL handles and revisions when layout can shift or when you need visual truth (overlays, unnamed controls, styled swatches).
+For a DeepWeb CDP call, use `cdp.send(...)` inside that snippet or the `cdp` action. For example, after an `observe`, `return await cdp.send('DeepWeb.observeSpatialScene', { mode: 'viewport', includeSnapshot: true })` returns structured `cssRect` and `viewportRect` geometry. Use Playwright locators when a selector is stable; use SDL handles and revisions when layout can shift or when you need visual truth (overlays, unnamed controls, styled swatches).
 
 For advanced DeepWeb CDP actions not exposed by the Playwright bridge (for example `DeepWeb.clickPoint`, `DeepWeb.hoverHandle`, `DeepWeb.selectOption`, `DeepWeb.drag`, `DeepWeb.stroke`, `DeepWeb.strokeBatch`, `DeepWeb.captureViewportImage`), the published bridge reports `wasn't found`. Use the separate `deepweb_native` tool (load `deepweb-native`) for the native 22-method CDP surface.
 

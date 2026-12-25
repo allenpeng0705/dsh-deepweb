@@ -25,7 +25,7 @@ deepweb_native action=launch url=https://www.photopea.com sessionId=photopea-nat
 ## SDL-first piloting
 
 1. `observe` once after load. Use the `@eN` handles and `revision` it returns.
-2. Use `find` (`query`, `kind`, `maxResults`) to locate menus, inputs, swatches, and canvas nodes without re-reading the whole scene.
+2. Use `find` (`query`, `kind`; set `options.maxResults` if needed) to locate menus, inputs, swatches, and canvas nodes without re-reading the whole scene.
 3. Act with `click`, `type`, `fill`, `select`, `press`, `drag`, or `scroll_to`, always with the current revision.
 4. Read the action's inline diff; use `observe` with `mode:"subtree"` and `handle` for dense dialogs.
 5. Reserve `screenshot` for visual QA, not for finding buttons.
@@ -86,7 +86,7 @@ deepweb_browser action=press key=Enter
 1. `press` `t` to activate the Type tool.
 2. Set **Size**, color, and alignment **before** clicking the canvas. Editing Size after clicking the canvas can blur Photopea's hidden text editor and drop inserted text.
 3. Set Size via `type` on the Size input; set color via the `BUTTON bg:#...` swatch → Hex input → `Enter`.
-4. For the canvas point, use the `playwright` action because this plugin has no `clickPoint` action:
+4. For the canvas point in this Playwright-compatibility flow, use the `playwright` action (or use `deepweb_native` with `DeepWeb.clickPoint`):
    ```js
    await page.mouse.click(520, 380)
    await page.keyboard.insertText('HELLO')

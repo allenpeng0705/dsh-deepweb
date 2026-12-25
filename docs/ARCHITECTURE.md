@@ -40,7 +40,7 @@ The DSH Host does not need experimental Node flags. The plugin starts its child 
 - **Workspace guard:** upload and output paths must stay inside the session workspace; symlink escapes are rejected.
 - **Redaction:** password- and OTP-like values are removed from SDL, snapshots, diffs, and structured results through best-effort structural redaction. Do not deliberately echo secrets through `eval`, `html`, or Playwright.
 - **Escape hatches:** `playwright` and `eval` run with Host permissions. Timeouts stop waiting but do not recall an in-flight script; while one is pending, later page actions are blocked. Creating pages/contexts and redirecting downloads is refused so those paths cannot bypass policy or path guards.
-- **Native validation:** `deepweb_native action=call` accepts only `DeepWeb.*` methods. File inputs, download destinations, and capture paths are workspace-guarded and parameter shapes are validated.
+- **Native validation:** `deepweb_native action=call` accepts `DeepWeb.*` or bare native method names. File inputs, download destinations, and capture paths are workspace-guarded and parameter shapes are validated.
 
 ## Output
 

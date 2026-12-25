@@ -16,7 +16,7 @@ The full brief is [examples/photopea-prompt-brief.md](../examples/photopea-promp
 
 - **Canvas:** 1280×800 RGB.
 - **Layers:** 34 total — 33 named art layers plus `Background`.
-- **Script:** [examples/photopea-aurora-fjord.js](../examples/photopea-aurora-fjord.js), 35,076 bytes.
+- **Script:** [examples/photopea-aurora-fjord.js](../examples/photopea-aurora-fjord.js), 35,080 bytes.
 - **Rendering work:** 1,563 polygon fills, 11 Gaussian blurs, deterministic scatter, no `Math.random()`, no imported images.
 - **Palette:** deep navy, teal, aurora green, icy blue, violet, pale moon cream, and one warm amber accent.
 
