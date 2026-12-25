@@ -23,10 +23,10 @@ function createContext(cwd) {
     inject(_deps, callback) { callback({ skills: { register() { return () => {} } } }) },
   }
   apply(ctx, { defaultViewport: { width: 900, height: 600 }, actionTimeoutMs: 30000, startupTimeoutMs: 30000, maxOutputChars: 24000 })
-  return { native: tools.get('oasis_native'), disposers }
+  return { native: tools.get('deepweb_native'), disposers }
 }
 
-test('oasis_native redacts secrets and validates native file/download parameters', async t => {
+test('deepweb_native redacts secrets and validates native file/download parameters', async t => {
   const server = http.createServer((request, response) => {
     response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
     response.end(PAGE)
@@ -34,7 +34,7 @@ test('oasis_native redacts secrets and validates native file/download parameters
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   t.after(() => new Promise(resolve => server.close(resolve)))
   const url = `http://127.0.0.1:${server.address().port}/`
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-native-security-'))
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-native-security-'))
   const { native, disposers } = createContext(cwd)
   t.after(async () => {
     for (const dispose of disposers.reverse()) await dispose()

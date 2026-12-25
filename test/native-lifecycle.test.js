@@ -5,7 +5,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { apply } from '../index.js'
-import { NativeOasisSession } from '../lib/native-oasis.js'
+import { NativeDeepWebSession } from '../lib/native-deepweb.js'
 
 const PAGE = '<!doctype html><title>Native Lifecycle Test</title><h1>Native lifecycle</h1>'
 
@@ -27,10 +27,10 @@ function createContext(cwd, config) {
     maxOutputChars: 24000,
     ...config,
   })
-  return { native: tools.get('oasis_native'), disposers }
+  return { native: tools.get('deepweb_native'), disposers }
 }
 
-test('oasis_native lifecycle: no-session errors, URL policy, session limit, and close/reopen', async t => {
+test('deepweb_native lifecycle: no-session errors, URL policy, session limit, and close/reopen', async t => {
   const server = http.createServer((request, response) => {
     response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
     response.end(PAGE)
@@ -38,7 +38,7 @@ test('oasis_native lifecycle: no-session errors, URL policy, session limit, and 
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   t.after(() => new Promise(resolve => server.close(resolve)))
   const url = `http://127.0.0.1:${server.address().port}/`
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-native-lifecycle-'))
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-native-lifecycle-'))
   const { native, disposers } = createContext(cwd, { maxNativeSessionsPerAgent: 1, blockedHostnames: ['blocked.example'] })
   t.after(async () => {
     for (const dispose of disposers.reverse()) await dispose()
@@ -84,8 +84,8 @@ test('oasis_native lifecycle: no-session errors, URL policy, session limit, and 
   assert.equal(result.ok, true, result.text)
 })
 
-test('NativeOasisSession uses an ephemeral profile unless profileDir is provided', () => {
-  const ephemeral = new NativeOasisSession({
+test('NativeDeepWebSession uses an ephemeral profile unless profileDir is provided', () => {
+  const ephemeral = new NativeDeepWebSession({
     id: 'ephemeral',
     agentKey: 'agent',
     cwd: process.cwd(),
@@ -93,19 +93,19 @@ test('NativeOasisSession uses an ephemeral profile unless profileDir is provided
     launchOptions: {},
   })
   assert.ok(ephemeral._args().includes('--ephemeral'))
-  const persistent = new NativeOasisSession({
+  const persistent = new NativeDeepWebSession({
     id: 'persistent',
     agentKey: 'agent',
     cwd: process.cwd(),
     config: {},
-    launchOptions: { profileDir: path.join(process.cwd(), '.oasis/profiles/native-lifecycle') },
+    launchOptions: { profileDir: path.join(process.cwd(), '.deepweb/profiles/native-lifecycle') },
   })
   const args = persistent._args()
-  assert.ok(args.includes('--profile-dir=' + path.join(process.cwd(), '.oasis/profiles/native-lifecycle')))
+  assert.ok(args.includes('--profile-dir=' + path.join(process.cwd(), '.deepweb/profiles/native-lifecycle')))
   assert.equal(args.includes('--ephemeral'), false)
 })
 
-test('oasis_native persistent profile keeps cookies across sessions and ephemeral does not', async t => {
+test('deepweb_native persistent profile keeps cookies across sessions and ephemeral does not', async t => {
   const server = http.createServer((request, response) => {
     const set = request.url?.startsWith('/set')
     response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
@@ -117,7 +117,7 @@ test('oasis_native persistent profile keeps cookies across sessions and ephemera
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   t.after(() => new Promise(resolve => server.close(resolve)))
   const url = `http://127.0.0.1:${server.address().port}`
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-native-profile-'))
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-native-profile-'))
   const { native, disposers } = createContext(cwd, {})
   t.after(async () => {
     for (const dispose of disposers.reverse()) await dispose()

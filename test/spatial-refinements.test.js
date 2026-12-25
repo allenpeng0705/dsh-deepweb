@@ -19,7 +19,7 @@ const BASE_CONFIG = {
 }
 
 async function createSession(t, config = {}) {
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-spatial-refinement-'))
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-spatial-refinement-'))
   const session = new BridgeBrowserSession({
     id: 'spatial-refinement',
     agentKey: 'test-agent',

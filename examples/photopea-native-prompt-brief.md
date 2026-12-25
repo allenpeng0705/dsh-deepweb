@@ -1,6 +1,6 @@
-# Native Oasis painting brief: Aurora over the Fjord
+# Native DeepWeb painting brief: Aurora over the Fjord
 
-Create a finished 1024×768 digital painting in Photopea using **Oasis native CDP**—not a Photopea URL script, not a prebuilt image, and not a diffusion model.
+Create a finished 1024×768 digital painting in Photopea using **DeepWeb native CDP**—not a Photopea URL script, not a prebuilt image, and not a diffusion model.
 
 ## Scene
 
@@ -17,14 +17,14 @@ A cold Arctic fjord at night.
 
 ## Method
 
-Use the installed `oasis_native` tool to load Photopea and operate its UI through native `Oasis.*` methods:
+Use the installed `deepweb_native` tool to load Photopea and operate its UI through native `Oasis.*` methods:
 
 - `Oasis.clickHandle`, `Oasis.typeIntoHandle`, `Oasis.fillForm`, `Oasis.pressKey`
 - `Oasis.stroke` / `Oasis.strokeBatch` for the actual brush marks
 - `Oasis.captureViewportImage` with a grid for placement feedback
 - native export through Photopea's UI and `Oasis.listDownloads`
 
-Do **not** pass a Photopea URL script or use `page.evaluate`/Playwright for painting. The point is to prove that Oasis native CDP can drive the canvas.
+Do **not** pass a Photopea URL script or use `page.evaluate`/Playwright for painting. The point is to prove that DeepWeb native CDP can drive the canvas.
 
 ## Acceptance
 

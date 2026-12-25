@@ -23,7 +23,7 @@ test('downloads action copies captured downloads into the workspace downloadsDir
   t.after(() => new Promise(resolve => server.close(resolve)))
   const base = `http://127.0.0.1:${server.address().port}/`
 
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-download-test-'))
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-download-test-'))
   const tools = new Map()
   const disposers = []
   const ctx = {
@@ -39,7 +39,7 @@ test('downloads action copies captured downloads into the workspace downloadsDir
     await rm(cwd, { recursive: true, force: true })
   })
   apply(ctx, { defaultViewport: { width: 900, height: 600 }, actionTimeoutMs: 30000, printTimeoutMs: 120000, startupTimeoutMs: 30000, maxOutputChars: 24000 })
-  const browser = tools.get('oasis_browser')
+  const browser = tools.get('deepweb_browser')
   const exec = { signal: new AbortController().signal, agent: { id: 'download-agent', session: { header: { cwd } } } }
 
   let result = await browser.execute({ action: 'open', url: base, options: { allowPrivateNetwork: true, downloadsDir: 'downloads' } }, exec)

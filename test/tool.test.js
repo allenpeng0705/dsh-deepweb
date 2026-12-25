@@ -12,8 +12,8 @@ function hasUndefined(value) {
   return false
 }
 
-test('apply registers all five tools and all Oasis runtime skills; tool boundary rejects unknown options and sanitizes output', async t => {
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-tool-test-'))
+test('apply registers all five tools and all DeepWeb runtime skills; tool boundary rejects unknown options and sanitizes output', async t => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-tool-test-'))
   const tools = new Map()
   const skills = []
   const disposers = []
@@ -30,31 +30,31 @@ test('apply registers all five tools and all Oasis runtime skills; tool boundary
     await rm(cwd, { recursive: true, force: true })
   })
   apply(ctx, { defaultViewport: { width: 900, height: 600 }, actionTimeoutMs: 30000, printTimeoutMs: 120000, startupTimeoutMs: 30000, maxOutputChars: 24000 })
-  assert.deepEqual([...tools.keys()].sort(), ['oasis_browser', 'oasis_markdown_pdf', 'oasis_native', 'oasis_print', 'oasis_visual_diff'])
+  assert.deepEqual([...tools.keys()].sort(), ['deepweb_browser', 'deepweb_markdown_pdf', 'deepweb_native', 'deepweb_print', 'deepweb_visual_diff'])
   assert.deepEqual(skills.map(skill => skill.name).sort(), [
-    'oasis-browser',
-    'oasis-native',
-    'oasis-photopea',
-    'oasis-playwright-testing',
-    'oasis-print-publishing',
-    'oasis-profile-sessions',
-    'oasis-report-builder',
-    'oasis-spatial-apps',
-    'oasis-structured-data',
-    'oasis-visual-qa',
-    'oasis-web-debug',
-    'oasis-web-research',
+    'deepweb-browser',
+    'deepweb-native',
+    'deepweb-photopea',
+    'deepweb-playwright-testing',
+    'deepweb-print-publishing',
+    'deepweb-profile-sessions',
+    'deepweb-report-builder',
+    'deepweb-spatial-apps',
+    'deepweb-structured-data',
+    'deepweb-visual-qa',
+    'deepweb-web-debug',
+    'deepweb-web-research',
   ])
   for (const skill of skills) {
-    assert.equal(skill.provider, '@deepseek-ai/dsh-oasis-browser')
+    assert.equal(skill.provider, '@deepseek-ai/dsh-deepweb')
     assert.equal(skill.source, 'runtime')
     assert.ok(skill.content.length > 100)
   }
 
   const signal = new AbortController().signal
   const exec = { signal, agent: { id: 'test-agent', session: { header: { cwd } } } }
-  const browser = tools.get('oasis_browser')
-  const print = tools.get('oasis_print')
+  const browser = tools.get('deepweb_browser')
+  const print = tools.get('deepweb_print')
 
   let result = await browser.execute({ action: 'open', html: '<h1>Tool surface</h1>' }, exec)
   assert.equal(result.ok, true)

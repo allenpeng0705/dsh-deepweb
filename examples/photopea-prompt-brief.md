@@ -1,6 +1,6 @@
-# Prompt-driven painting brief: Aurora over Oasis Fjord
+# Prompt-driven painting brief: Aurora over DeepWeb Fjord
 
-Create a finished 1280×800 digital painting in Photopea, using Photopea's scripting/layer API through Oasis. Do not use a pre-existing painting, a copied composition, a photo, or a diffusion model. Design a new scene from this brief.
+Create a finished 1280×800 digital painting in Photopea, using Photopea's scripting/layer API through DeepWeb. Do not use a pre-existing painting, a copied composition, a photo, or a diffusion model. Design a new scene from this brief.
 
 ## Scene
 

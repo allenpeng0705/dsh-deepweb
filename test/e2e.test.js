@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { apply } from '../index.js'
 
-const APP = `<!doctype html><html><head><title>Oasis E2E App</title><style>
+const APP = `<!doctype html><html><head><title>DeepWeb E2E App</title><style>
 body { margin: 20px; font: 16px system-ui; }
 label { display: inline-block; margin: 8px; }
 #dialog { display: none; width: 360px; padding: 20px; background: white; border: 2px solid #333; margin-top: 12px; }
@@ -14,7 +14,7 @@ label { display: inline-block; margin: 8px; }
 #pad { display: block; width: 240px; height: 100px; border: 1px solid #333; margin-top: 12px; }
 #far { margin-top: 1400px; }
 </style></head><body>
-<h1>Oasis E2E App</h1>
+<h1>DeepWeb E2E App</h1>
 <label>Email <input id="email"></label>
 <label>Name <input id="name"></label>
 <label>Color <select id="color"><option value="red">Red</option><option value="blue">Blue</option></select></label>
@@ -49,7 +49,7 @@ test('end-to-end tool flow: form, modal, select, drag, scroll, screenshot, PDF, 
   })
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const base = `http://127.0.0.1:${server.address().port}/`
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-e2e-'))
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-e2e-'))
   const tools = new Map()
   const disposers = []
   const ctx = {
@@ -66,13 +66,13 @@ test('end-to-end tool flow: form, modal, select, drag, scroll, screenshot, PDF, 
     await rm(cwd, { recursive: true, force: true })
   })
   apply(ctx, { defaultViewport: { width: 1000, height: 700 }, actionTimeoutMs: 30000, printTimeoutMs: 120000, startupTimeoutMs: 30000, maxOutputChars: 24000 })
-  const browser = tools.get('oasis_browser')
-  const print = tools.get('oasis_print')
+  const browser = tools.get('deepweb_browser')
+  const print = tools.get('deepweb_print')
   const exec = { signal: new AbortController().signal, agent: { id: 'e2e-agent', session: { header: { cwd } } } }
 
   let result = await browser.execute({ action: 'open', url: base, options: { allowPrivateNetwork: true } }, exec)
   assert.equal(result.ok, true)
-  assert.match(result.sketch, /Oasis E2E App/)
+  assert.match(result.sketch, /DeepWeb E2E App/)
 
   result = await browser.execute({ action: 'find', query: 'Email', kind: 'INPUT' }, exec)
   const email = result.matches[0].handle
@@ -108,7 +108,7 @@ test('end-to-end tool flow: form, modal, select, drag, scroll, screenshot, PDF, 
   assert.equal(result.ok, true)
   assert.equal(result.value, 'playwright-assert-ok')
 
-  await writeFile(path.join(cwd, 'playwright-body.js'), "assert.equal(await page.title(), 'Oasis E2E App')\nreturn 'playwright-file-ok'\n")
+  await writeFile(path.join(cwd, 'playwright-body.js'), "assert.equal(await page.title(), 'DeepWeb E2E App')\nreturn 'playwright-file-ok'\n")
   result = await browser.execute({ action: 'playwright', options: { file: 'playwright-body.js' } }, exec)
   assert.equal(result.ok, true)
   assert.equal(result.value, 'playwright-file-ok')
@@ -150,7 +150,7 @@ test('end-to-end tool flow: form, modal, select, drag, scroll, screenshot, PDF, 
   assert.equal((await readFile(path.join(cwd, 'print-e2e.pdf'))).subarray(0, 5).toString(), '%PDF-')
   result = await print.execute({ url: base, format: 'sdl', options: { allowPrivateNetwork: true } }, exec)
   assert.equal(result.ok, true)
-  assert.match(result.text, /Oasis E2E App/)
+  assert.match(result.text, /DeepWeb E2E App/)
 
   result = await browser.execute({ action: 'close' }, exec)
   assert.equal(result.ok, true)

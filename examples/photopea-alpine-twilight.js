@@ -1,15 +1,15 @@
 /*
- * Oasis Alpine Twilight — a deterministic Photopea painting demo.
+ * DeepWeb Alpine Twilight — a deterministic Photopea painting demo.
  *
  * Run through Photopea's URL API:
  *   https://www.photopea.com#{"script":"<this file, URL-encoded>"}
  *
  * It uses Photopea's Photoshop-compatible scripting model (SolidColor,
  * artLayers, polygon selections, fills). It is not Oasis.strokeBatch pressure
- * painting; that native Oasis API is not exposed by this plugin's Playwright
+ * painting; that native DeepWeb API is not exposed by this plugin's Playwright
  * bridge.
  */
-var doc = app.documents.add(1024, 768, 72, 'Oasis Alpine Twilight', NewDocumentMode.RGB, DocumentFill.WHITE)
+var doc = app.documents.add(1024, 768, 72, 'DeepWeb Alpine Twilight', NewDocumentMode.RGB, DocumentFill.WHITE)
 
 function col(hex) {
   var c = new SolidColor()

@@ -6,7 +6,7 @@ import path from 'node:path'
 import { apply } from '../index.js'
 
 test('session manager isolates sessions and enforces the per-agent limit', async t => {
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-session-test-'))
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-session-test-'))
   const tools = new Map()
   const disposers = []
   const ctx = {
@@ -29,7 +29,7 @@ test('session manager isolates sessions and enforces the per-agent limit', async
     startupTimeoutMs: 30000,
     maxOutputChars: 24000,
   })
-  const browser = tools.get('oasis_browser')
+  const browser = tools.get('deepweb_browser')
   const exec = { signal: new AbortController().signal, agent: { id: 'session-agent', session: { header: { cwd } } } }
 
   let result = await browser.execute({ action: 'open', sessionId: 'one', html: '<title>One</title><h1>One</h1>' }, exec)
@@ -43,7 +43,7 @@ test('session manager isolates sessions and enforces the per-agent limit', async
 
   result = await browser.execute({ action: 'open', sessionId: 'three', html: '<title>Three</title><h1>Three</h1>' }, exec)
   assert.equal(result.ok, false)
-  assert.match(result.text, /already has 2 active Oasis session/u)
+  assert.match(result.text, /already has 2 active DeepWeb session/u)
 
   result = await browser.execute({ action: 'close', sessionId: 'one' }, exec)
   assert.equal(result.ok, true)

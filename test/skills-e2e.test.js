@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { apply } from '../index.js'
 
-const DEBUG_PAGE = `<!doctype html><title>Oasis Debug Page</title><h1>Debug page</h1>
+const DEBUG_PAGE = `<!doctype html><title>DeepWeb Debug Page</title><h1>Debug page</h1>
 <script>
 console.error('console-boom')
 console.warn('console-warn')
@@ -15,13 +15,13 @@ setTimeout(() => { throw new Error('pageerror-boom') }, 100)
 fetch('/missing').catch(() => {})
 </script>`
 
-const PROFILE_PAGE = `<!doctype html><title>Oasis Profile Test</title><h1 id="state">...</h1>
+const PROFILE_PAGE = `<!doctype html><title>DeepWeb Profile Test</title><h1 id="state">...</h1>
 <script>
-document.getElementById('state').textContent = document.cookie.includes('oasis_session=abc') ? 'Logged in' : 'Logged out'
+document.getElementById('state').textContent = document.cookie.includes('deepweb_session=abc') ? 'Logged in' : 'Logged out'
 </script>`
 
 async function makeHarness(t) {
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-skill-e2e-'))
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-skill-e2e-'))
   const tools = new Map()
   const disposers = []
   const ctx = {
@@ -39,7 +39,7 @@ async function makeHarness(t) {
   apply(ctx, { defaultViewport: { width: 1000, height: 700 }, actionTimeoutMs: 30000, printTimeoutMs: 120000, startupTimeoutMs: 30000, maxOutputChars: 24000 })
   return {
     cwd,
-    browser: tools.get('oasis_browser'),
+    browser: tools.get('deepweb_browser'),
     exec: { signal: new AbortController().signal, agent: { id: 'skill-e2e-agent', session: { header: { cwd } } } },
   }
 }
@@ -65,42 +65,42 @@ test('web-debug skill workflow captures console, page errors, and failed respons
     action: 'playwright',
     options: { code: `
       await page.addInitScript(() => {
-        window.__oasisDebug = { console: [], errors: [], requests: [] }
+        window.__deepwebDebug = { console: [], errors: [], requests: [] }
         const originalError = console.error.bind(console)
         console.error = (...args) => {
-          window.__oasisDebug.console.push({ type: 'error', text: args.map(String).join(' ') })
+          window.__deepwebDebug.console.push({ type: 'error', text: args.map(String).join(' ') })
           originalError(...args)
         }
         const originalWarn = console.warn.bind(console)
         console.warn = (...args) => {
-          window.__oasisDebug.console.push({ type: 'warning', text: args.map(String).join(' ') })
+          window.__deepwebDebug.console.push({ type: 'warning', text: args.map(String).join(' ') })
           originalWarn(...args)
         }
         window.addEventListener('error', event => {
-          window.__oasisDebug.errors.push({ type: 'error', message: event.message })
+          window.__deepwebDebug.errors.push({ type: 'error', message: event.message })
         }, true)
         window.addEventListener('unhandledrejection', event => {
-          window.__oasisDebug.errors.push({ type: 'unhandledrejection', message: String(event.reason?.message ?? event.reason) })
+          window.__deepwebDebug.errors.push({ type: 'unhandledrejection', message: String(event.reason?.message ?? event.reason) })
         })
         const originalFetch = window.fetch.bind(window)
         window.fetch = async (...args) => {
           try {
             const response = await originalFetch(...args)
-            if (!response.ok) window.__oasisDebug.requests.push({ type: 'http', url: String(args[0]), status: response.status })
+            if (!response.ok) window.__deepwebDebug.requests.push({ type: 'http', url: String(args[0]), status: response.status })
             return response
           } catch (error) {
-            window.__oasisDebug.requests.push({ type: 'fetch', url: String(args[0]), error: String(error) })
+            window.__deepwebDebug.requests.push({ type: 'fetch', url: String(args[0]), error: String(error) })
             throw error
           }
         }
       })
       await page.reload({ waitUntil: 'load' })
       await page.waitForTimeout(500)
-      return { title: await page.title(), ...await page.evaluate(() => window.__oasisDebug) }
+      return { title: await page.title(), ...await page.evaluate(() => window.__deepwebDebug) }
     ` },
   }, exec)
   assert.equal(result.ok, true)
-  assert.equal(result.value.title, 'Oasis Debug Page')
+  assert.equal(result.value.title, 'DeepWeb Debug Page')
   const logText = result.value.console.map(entry => entry.text).join('\n')
   assert.match(logText, /console-boom/u)
   assert.match(logText, /console-warn/u)
@@ -121,7 +121,7 @@ test('web-debug skill workflow captures console, page errors, and failed respons
 test('profile-sessions skill workflow persists one account and isolates another', async t => {
   const server = http.createServer((request, response) => {
     const headers = { 'content-type': 'text/html; charset=utf-8' }
-    if (request.url.startsWith('/login')) headers['set-cookie'] = 'oasis_session=abc; Path=/; Max-Age=3600'
+    if (request.url.startsWith('/login')) headers['set-cookie'] = 'deepweb_session=abc; Path=/; Max-Age=3600'
     response.writeHead(200, headers)
     response.end(PROFILE_PAGE)
   })
@@ -139,7 +139,7 @@ test('profile-sessions skill workflow persists one account and isolates another'
     action: 'open',
     sessionId: 'profile-a-1',
     url: `${base}login`,
-    options: { allowPrivateNetwork: true, profileDir: '.oasis/profiles/account-a' },
+    options: { allowPrivateNetwork: true, profileDir: '.deepweb/profiles/account-a' },
   }, exec)
   assert.equal(result.ok, true)
   assert.equal(await readState('profile-a-1'), 'Logged in')
@@ -150,7 +150,7 @@ test('profile-sessions skill workflow persists one account and isolates another'
     action: 'open',
     sessionId: 'profile-a-2',
     url: base,
-    options: { allowPrivateNetwork: true, profileDir: '.oasis/profiles/account-a' },
+    options: { allowPrivateNetwork: true, profileDir: '.deepweb/profiles/account-a' },
   }, exec)
   assert.equal(result.ok, true)
   assert.equal(await readState('profile-a-2'), 'Logged in')
@@ -161,7 +161,7 @@ test('profile-sessions skill workflow persists one account and isolates another'
     action: 'open',
     sessionId: 'profile-b-1',
     url: base,
-    options: { allowPrivateNetwork: true, profileDir: '.oasis/profiles/account-b' },
+    options: { allowPrivateNetwork: true, profileDir: '.deepweb/profiles/account-b' },
   }, exec)
   assert.equal(result.ok, true)
   assert.equal(await readState('profile-b-1'), 'Logged out')

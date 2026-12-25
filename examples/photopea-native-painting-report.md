@@ -1,21 +1,21 @@
-# Aurora over the Fjord — native Oasis Photopea painting report
+# Aurora over the Fjord — native DeepWeb Photopea painting report
 
 ## Result
 
-A 1024×768 RGB painting, **Aurora over the Fjord - Native Oasis**, was made by a DSH
-subagent from a blank Photopea document using only the installed `oasis_native` tool
+A 1024×768 RGB painting, **Aurora over the Fjord - Native DeepWeb**, was made by a DSH
+subagent from a blank Photopea document using only the installed `deepweb_native` tool
 (`Oasis.*` CDP calls) and native pen strokes. The DSH agent chose the controls and strokes;
-Oasis loaded Photopea and dispatched the native pointer events; Photopea rendered the
+DeepWeb loaded Photopea and dispatched the native pointer events; Photopea rendered the
 canvas. No Photopea URL script, no `page.evaluate`, no Playwright painting and no imported
 image were used. The only bitmap in the document is the brush output of `Oasis.strokeBatch`.
 
 - Native session: `photopea-native-paint` (closed at the end)
-- Profile: `.oasis/profiles/photopea-native-paint`
-- Downloads: `.oasis/exports/photopea-native-paint-downloads`
+- Profile: `.deepweb/profiles/photopea-native-paint`
+- Downloads: `.deepweb/exports/photopea-native-paint-downloads`
 - Viewport: 1600×1000 (document displayed at ~0.667 scale; screen rect measured from captures:
   x 162…845, y 293…804)
 - Document: 1024×768, RGB, sRGB, 72 DPI, White background
-  (Name "Aurora over the Fjord - Native Oasis"; "With Symbols"/"With Photo" unchecked)
+  (Name "Aurora over the Fjord - Native DeepWeb"; "With Symbols"/"With Photo" unchecked)
 
 ## Layers / document setup
 
@@ -34,7 +34,7 @@ Layers were left with Photopea's auto names (Layer 1…Layer 4).
 
 ## Native methods used
 
-`oasis_native` actions: `launch`, `observe` (Oasis.observeSpatialScene), `find`
+`deepweb_native` actions: `launch`, `observe` (Oasis.observeSpatialScene), `find`
 (Oasis.findInScene), `capture` (Oasis.captureViewportImage), `call`, `close`.
 
 `Oasis.*` calls made: `Oasis.observeSpatialScene`, `Oasis.findInScene`,
@@ -81,12 +81,12 @@ Final exported-pixel stats: mean luminance 49.06, 52,882 unique colours, 1024×7
 
 | File | Dimensions | Bytes | What |
 | --- | --- | --- | --- |
-| `.oasis/exports/photopea-native-painting-final.png` | 1024×768 RGB | 461,601 | **Final export**, from Photopea File → Export as → PNG → Save (download-2), copied here |
-| `.oasis/exports/photopea-native-painting.png` | 1600×1000 RGBA | 459,134 | **Final editor screenshot** via native `action=capture` after pointer was parked off-canvas |
-| `.oasis/exports/photopea-native-paint-grid.png` | 683×511 RGBA | 343,665 | Final document crop with native 10×10 grid overlay |
-| `.oasis/exports/photopea-native-paint-grid0.png` | 698×676 RGBA | 15,876 | First (empty-document) 10×10 grid capture used to measure the document rect |
-| `.oasis/exports/photopea-native-paint-downloads/Aurora over the Fjord - Native Oasis.png` | 1024×768 | 424,790 | First (pre-polish) export, download-1 |
-| `.oasis/exports/photopea-native-paint-downloads/Aurora over the Fjord - Native Oasis (1).png` | 1024×768 | 461,601 | Final export, download-2, identical to the final copy |
+| `.deepweb/exports/photopea-native-painting-final.png` | 1024×768 RGB | 461,601 | **Final export**, from Photopea File → Export as → PNG → Save (download-2), copied here |
+| `.deepweb/exports/photopea-native-painting.png` | 1600×1000 RGBA | 459,134 | **Final editor screenshot** via native `action=capture` after pointer was parked off-canvas |
+| `.deepweb/exports/photopea-native-paint-grid.png` | 683×511 RGBA | 343,665 | Final document crop with native 10×10 grid overlay |
+| `.deepweb/exports/photopea-native-paint-grid0.png` | 698×676 RGBA | 15,876 | First (empty-document) 10×10 grid capture used to measure the document rect |
+| `.deepweb/exports/photopea-native-paint-downloads/Aurora over the Fjord - Native DeepWeb.png` | 1024×768 | 424,790 | First (pre-polish) export, download-1 |
+| `.deepweb/exports/photopea-native-paint-downloads/Aurora over the Fjord - Native DeepWeb (1).png` | 1024×768 | 461,601 | Final export, download-2, identical to the final copy |
 
 `Oasis.listDownloads` reported both downloads as `completed` (byteLength 424,790 then
 461,601). The final file was copied from download-2.

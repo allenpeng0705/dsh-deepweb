@@ -36,8 +36,8 @@ for (const type of ['pointerdown', 'pointermove', 'pointerup']) {
 </script>
 </body></html>`
 
-test('oasis browser supports fill, press, hover, drag, scroll, wait, and diff', async t => {
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-interaction-test-'))
+test('DeepWeb browser supports fill, press, hover, drag, scroll, wait, and diff', async t => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-interaction-test-'))
   const session = new BridgeBrowserSession({
     id: 'interactions',
     agentKey: 'test-agent',

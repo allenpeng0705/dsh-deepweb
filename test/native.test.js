@@ -25,7 +25,7 @@ for (const type of ['pointerdown', 'pointermove', 'pointerup']) {
 }
 </script>`
 
-test('oasis_native exposes the native Oasis CDP surface for strokeBatch and grid capture', async t => {
+test('deepweb_native exposes the native DeepWeb CDP surface for strokeBatch and grid capture', async t => {
   const server = http.createServer((request, response) => {
     response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
     response.end(PAGE)
@@ -33,7 +33,7 @@ test('oasis_native exposes the native Oasis CDP surface for strokeBatch and grid
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   t.after(() => new Promise(resolve => server.close(resolve)))
   const url = `http://127.0.0.1:${server.address().port}/`
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-native-test-'))
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-native-test-'))
   const tools = new Map()
   const disposers = []
   const ctx = {
@@ -49,7 +49,7 @@ test('oasis_native exposes the native Oasis CDP surface for strokeBatch and grid
     await rm(cwd, { recursive: true, force: true })
   })
   apply(ctx, { defaultViewport: { width: 900, height: 600 }, actionTimeoutMs: 30000, startupTimeoutMs: 30000, maxOutputChars: 24000 })
-  const native = tools.get('oasis_native')
+  const native = tools.get('deepweb_native')
   const exec = { signal: new AbortController().signal, agent: { id: 'native-agent', session: { header: { cwd } } } }
 
   let result = await native.execute({ action: 'launch', url, sessionId: 'native', options: { allowPrivateNetwork: true } }, exec)

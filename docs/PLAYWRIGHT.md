@@ -1,23 +1,21 @@
-# Playwright automation with Oasis
+# Playwright automation with DeepWeb
 
-Official Playwright bridge guide: [oasiswww.com/library/#playwright](https://www.oasiswww.com/library/#playwright).
+The plugin exposes DeepWeb's Playwright bridge through the `deepweb_browser` **`playwright`** action. This is the path for Playwright locators, page APIs, assertions, and automation scripts without downloading Chromium.
 
-The plugin exposes Oasis's Playwright bridge through the `oasis_browser` **`playwright`** action. This is the path for Playwright locators, page APIs, assertions, and automation scripts without downloading Chromium.
+Playwright is the protocol/locator client; the page is still rendered by the bundled browser engine.
 
-The browser session is still Oasis. Playwright is the protocol/locator client; the page is controlled by the Oasis engine.
-
-For the model-facing task playbook, load the `oasis-playwright-testing` skill after `oasis-browser`.
+For the model-facing task playbook, load the `deepweb-playwright-testing` skill after `deepweb-browser`.
 
 ## Inline automation
 
 Open a page first, then run an async function body:
 
 ```text
-oasis_browser action=open url=https://example.com
+deepweb_browser action=open url=https://example.com
 ```
 
 ```js
-// oasis_browser action=playwright options={code:"..."}
+// deepweb_browser action=playwright options={code:"..."}
 assert.equal(await page.title(), 'Example Domain')
 assert.match(await page.locator('h1').textContent(), /Example/)
 return 'assertions passed'
@@ -50,7 +48,7 @@ return 'login passed'
 Run it with:
 
 ```text
-oasis_browser action=playwright options={file:"tests/login.playwright.js"}
+deepweb_browser action=playwright options={file:"tests/login.playwright.js"}
 ```
 
 The file is an async function body, not a standalone module. Use `await import(...)` inside it for other Node modules. `options.code` and `options.file` are mutually exclusive, and the file must be inside the session workspace unless `allowOutsideWorkspace` is enabled.
@@ -76,11 +74,11 @@ For richer Playwright-style assertions, install your own assertion library and i
 
 ## Playwright Test runner
 
-This bundle exposes the Playwright API through a policy-controlled session; it does not bundle the `@playwright/test` runner or a standalone browser launcher. For a Playwright Test suite, use the Oasis Playwright bridge (`@oasiswww/playwright` or `oasis serve --playwright`) in your test harness and connect it to Oasis. The plugin's `playwright` action is the DSH-native path for running Playwright automation directly.
+This bundle exposes the Playwright API through a policy-controlled session; it does not bundle the `@playwright/test` runner or a standalone browser launcher. For a Playwright Test suite, use `@oasiswww/playwright` in your test harness and connect it to the engine. The plugin's `playwright` action is the DSH-native path for running Playwright automation directly.
 
 ## Limits
 
 - The bridge exposes six native `Oasis.*` CDP methods: `Oasis.observeSpatialScene`, `Oasis.diffSpatialScene`, `Oasis.resolveSceneHandle`, `Oasis.back`, `Oasis.forward`, and `Oasis.listDownloads`. Standard Playwright page APIs and standard CDP domains are available.
 - Creating additional pages/contexts and changing download behavior through the escape hatch are blocked because they would bypass the request policy or workspace guard.
 - Timeouts stop waiting but do not forcibly cancel already-running page code. The plugin blocks subsequent page actions while a timed-out script is in flight; close the session if needed.
-- Oasis is pre-alpha; some sites and browser features are not Chrome-compatible.
+- DeepWeb is pre-alpha; some sites and browser features are not Chrome-compatible.

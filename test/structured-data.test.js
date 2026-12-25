@@ -28,7 +28,7 @@ const HTML = `<!doctype html><title>Structured data</title>
 </table>`
 
 test('Playwright can extract a table into structured rows with assertions', async t => {
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-structured-data-test-'))
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-structured-data-test-'))
   const session = new BridgeBrowserSession({
     id: 'structured',
     agentKey: 'test-agent',

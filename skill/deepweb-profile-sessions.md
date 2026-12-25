@@ -1,6 +1,6 @@
-# Oasis profile and session workflows
+# DeepWeb profile and session workflows
 
-Load `oasis-browser` first. Use this skill for **authenticated dashboards, persistent logins, multiple isolated accounts, cookies, and clean session lifecycle**.
+Load `deepweb-browser` first. Use this skill for **authenticated dashboards, persistent logins, multiple isolated accounts, cookies, and clean session lifecycle**.
 
 ## Storage model
 
@@ -17,11 +17,11 @@ Cookies without `Max-Age` or `Expires` are session cookies and may not survive c
 
 1. **Pick one profile per account/persona.** Use a clear path:
    ```text
-   .oasis/profiles/acme-dashboard
+   .deepweb/profiles/acme-dashboard
    ```
 2. **Open with that profile and a session ID:**
    ```text
-   oasis_browser action=open url=https://app.example.com sessionId=acme-dashboard options={profileDir:".oasis/profiles/acme-dashboard", downloadsDir:".oasis/exports/acme-dashboard"}
+   deepweb_browser action=open url=https://app.example.com sessionId=acme-dashboard options={profileDir:".deepweb/profiles/acme-dashboard", downloadsDir:".deepweb/exports/acme-dashboard"}
    ```
 3. **If sign-in is needed, let the user do it.**
    - On macOS/Windows, `options={headless:false}` opens the native viewer for human sign-in.
@@ -30,7 +30,7 @@ Cookies without `Max-Age` or `Expires` are session cookies and may not survive c
 4. **Verify login state** with visible evidence: account name, URL, a dashboard heading, or a visible authenticated control. Do not read or print cookie values.
 5. **Keep the session open for multi-step work.** Close it when done:
    ```text
-   oasis_browser action=close sessionId=acme-dashboard
+   deepweb_browser action=close sessionId=acme-dashboard
    ```
 
 ## Multiple accounts and parallel sessions
@@ -38,8 +38,8 @@ Cookies without `Max-Age` or `Expires` are session cookies and may not survive c
 Use a distinct profile and session ID per account:
 
 ```text
-oasis_browser action=open url=https://app.example.com sessionId=acme-a options={profileDir:".oasis/profiles/acme-a"}
-oasis_browser action=open url=https://app.example.com sessionId=acme-b options={profileDir:".oasis/profiles/acme-b"}
+deepweb_browser action=open url=https://app.example.com sessionId=acme-a options={profileDir:".deepweb/profiles/acme-a"}
+deepweb_browser action=open url=https://app.example.com sessionId=acme-b options={profileDir:".deepweb/profiles/acme-b"}
 ```
 
 - Do not open two concurrent sessions against the same `profileDir`; use separate profile directories to avoid profile-lock/state conflicts.
@@ -51,7 +51,7 @@ oasis_browser action=open url=https://app.example.com sessionId=acme-b options={
 - Close every session with `close`; the plugin also closes sessions on agent disposal and bundle unload.
 - Preserve a profile only when the user wants the login to persist.
 - Remove stale profiles, cookies, and downloads when the task is finished and the user approves cleanup.
-- Never commit `.oasis/` or cookie files to git.
+- Never commit `.deepweb/` or cookie files to git.
 - Before handing a headed session to a human, state that the browser is open and which account/profile is active.
 
 ## Safety rules
@@ -61,4 +61,4 @@ oasis_browser action=open url=https://app.example.com sessionId=acme-b options={
 - Avoid exposing cookies, tokens, or personal data in tool output, screenshots, or reports.
 - `allowPrivateNetwork` is for trusted local targets only; it is unrelated to authentication.
 - For high-risk actions (payments, deletions, submissions, permission changes), pause and confirm with the user before acting.
-- Oasis is pre-alpha; an authenticated site may render incompletely. Verify the final state instead of assuming success.
+- DeepWeb is pre-alpha; an authenticated site may render incompletely. Verify the final state instead of assuming success.

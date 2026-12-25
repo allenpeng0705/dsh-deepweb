@@ -12,7 +12,7 @@ A short review with a **table**, code, and a list.
 
 | Item | Status |
 | --- | --- |
-| Oasis | Ready |
+| DeepWeb | Ready |
 | Tests | Passing |
 
 - First item
@@ -38,8 +38,8 @@ test('markdown renderer disables raw HTML and renders tables, code, and links', 
   assert.doesNotMatch(html, /href="javascript:/u)
 })
 
-test('oasis_markdown_pdf renders Markdown into a workspace PDF', async t => {
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-markdown-pdf-test-'))
+test('deepweb_markdown_pdf renders Markdown into a workspace PDF', async t => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-markdown-pdf-test-'))
   const tools = new Map()
   const disposers = []
   const ctx = {
@@ -55,7 +55,7 @@ test('oasis_markdown_pdf renders Markdown into a workspace PDF', async t => {
     await rm(cwd, { recursive: true, force: true })
   })
   apply(ctx, { defaultViewport: { width: 900, height: 600 }, actionTimeoutMs: 30000, printTimeoutMs: 120000, startupTimeoutMs: 30000, maxOutputChars: 24000 })
-  const tool = tools.get('oasis_markdown_pdf')
+  const tool = tools.get('deepweb_markdown_pdf')
   const exec = { signal: new AbortController().signal, agent: { id: 'markdown-agent', session: { header: { cwd } } } }
   const result = await tool.execute({
     markdown: MARKDOWN,

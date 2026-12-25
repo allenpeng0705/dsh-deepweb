@@ -4,11 +4,11 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { BridgeBrowserSession } from '../lib/browser.js'
-import { createOasisRequestPolicy } from '../lib/request-policy.js'
+import { createDeepWebRequestPolicy } from '../lib/request-policy.js'
 import { redactSensitiveSketch, redactSensitiveSnapshot } from '../lib/redact.js'
 
 test('request policy blocks credentials, non-web protocols, and configured hostnames', () => {
-  const policy = createOasisRequestPolicy({ blockedHostnames: ['example.com'] })
+  const policy = createDeepWebRequestPolicy({ blockedHostnames: ['example.com'] })
   assert.equal(policy({ url: 'https://allowed.test/' }), 'allow')
   assert.equal(policy({ url: 'wss://allowed.test/socket' }), 'allow')
   assert.equal(policy({ url: 'about:blank' }), 'allow')
@@ -36,8 +36,8 @@ test('sensitive password and token-like values are removed from sketches and sna
   assert.equal(snapshot.nodes[2].state.value, 'Ada')
 })
 
-test('oasis browser redacts secrets in live SDL, diffs, and snapshots', async t => {
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-redact-live-'))
+test('DeepWeb browser redacts secrets in live SDL, diffs, and snapshots', async t => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-redact-live-'))
   const config = {
     defaultViewport: { width: 900, height: 600 },
     allowPrivateNetwork: false,
@@ -89,8 +89,8 @@ test('oasis browser redacts secrets in live SDL, diffs, and snapshots', async t 
   assert.doesNotMatch(result.text, /hunter2-new-secret/)
 })
 
-test('oasis browser blocks policy-bypassing new pages and download redirection', async t => {
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-surface-live-'))
+test('DeepWeb browser blocks policy-bypassing new pages and download redirection', async t => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-surface-live-'))
   const config = {
     defaultViewport: { width: 900, height: 600 },
     allowPrivateNetwork: false,

@@ -123,7 +123,7 @@ function createContext(cwd) {
     inject(_deps, callback) { callback({ skills: { register() { return () => {} } } }) },
   }
   apply(ctx, { defaultViewport: { width: 900, height: 600 }, actionTimeoutMs: 30000, startupTimeoutMs: 30000, maxOutputChars: 24000 })
-  return { native: tools.get('oasis_native'), disposers }
+  return { native: tools.get('deepweb_native'), disposers }
 }
 
 function execFor(cwd) {
@@ -139,7 +139,7 @@ function firstMatch(result, predicate = () => true) {
   return result.result.matches.find(predicate)
 }
 
-test('oasis_native covers the complete 22-method native Oasis CDP surface', async t => {
+test('deepweb_native covers the complete 22-method native DeepWeb CDP surface', async t => {
   const server = http.createServer((request, response) => {
     if (request.url === '/download') {
       response.writeHead(200, {
@@ -160,7 +160,7 @@ test('oasis_native covers the complete 22-method native Oasis CDP surface', asyn
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   t.after(() => new Promise(resolve => server.close(resolve)))
   const url = `http://127.0.0.1:${server.address().port}/`
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-native-methods-'))
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-native-methods-'))
   await writeFile(path.join(cwd, 'upload.txt'), 'native upload\n')
   const { native, disposers } = createContext(cwd)
   t.after(async () => {

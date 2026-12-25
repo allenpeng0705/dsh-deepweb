@@ -15,7 +15,7 @@ const HTML = `<!doctype html><title>Visual QA</title>
 <button onclick="document.querySelector('#box').style.background='#e85d04'">Change color</button>`
 
 test('visual diff detects a changed region and supports identical and dimension-mismatch cases', async t => {
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-visual-diff-test-'))
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-visual-diff-test-'))
   const tools = new Map()
   const disposers = []
   const ctx = {
@@ -31,8 +31,8 @@ test('visual diff detects a changed region and supports identical and dimension-
     await rm(cwd, { recursive: true, force: true })
   })
   apply(ctx, { defaultViewport: { width: 900, height: 600 }, actionTimeoutMs: 30000, printTimeoutMs: 120000, startupTimeoutMs: 30000, maxOutputChars: 24000 })
-  const browser = tools.get('oasis_browser')
-  const visual = tools.get('oasis_visual_diff')
+  const browser = tools.get('deepweb_browser')
+  const visual = tools.get('deepweb_visual_diff')
   const exec = { signal: new AbortController().signal, agent: { id: 'visual-agent', session: { header: { cwd } } } }
 
   let result = await browser.execute({ action: 'open', html: HTML }, exec)

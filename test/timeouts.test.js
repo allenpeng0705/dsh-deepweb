@@ -19,7 +19,7 @@ const CONFIG = {
 }
 
 test('timed-out eval and Playwright scripts block overlap then recover when settled', async t => {
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-timeout-test-'))
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-timeout-test-'))
   const session = new BridgeBrowserSession({
     id: 'timeouts',
     agentKey: 'test-agent',

@@ -1,6 +1,6 @@
-import * as Oasis from '@oasiswww/browser'
+import * as DeepWeb from '@oasiswww/browser'
 import { startPlaywrightCdpServer } from '@oasiswww/playwright'
-import { createOasisRequestPolicy } from './lib/request-policy.js'
+import { createDeepWebRequestPolicy } from './lib/request-policy.js'
 
 let session
 let server
@@ -19,16 +19,16 @@ async function shutdown() {
 }
 
 try {
-  const raw = process.env.OASIS_BRIDGE_OPTIONS
-  if (!raw) throw new Error('OASIS_BRIDGE_OPTIONS is required')
+  const raw = process.env.DEEPWEB_BRIDGE_OPTIONS
+  if (!raw) throw new Error('DEEPWEB_BRIDGE_OPTIONS is required')
   const options = JSON.parse(raw)
-  const requestPolicy = createOasisRequestPolicy({
+  const requestPolicy = createDeepWebRequestPolicy({
     allowPrivateNetwork: options.allowPrivateNetwork === true,
     blockedHostnames: options.blockedHostnames,
   })
   delete options.blockedHostnames
-  session = await Oasis.launch({ ...options, requestPolicy })
-  if (!session.browser) throw new Error('Oasis SDK session does not expose its runtime browser for the Playwright bridge')
+  session = await DeepWeb.launch({ ...options, requestPolicy })
+  if (!session.browser) throw new Error('DeepWeb SDK session does not expose its runtime browser for the Playwright bridge')
   server = await startPlaywrightCdpServer({ browser: session.browser, port: 0 })
   const info = server.getInfo()
   process.stdout.write(JSON.stringify({ ready: true, wsEndpoint: info.browserWsUrl, httpBaseUrl: info.httpBaseUrl }) + '\n')

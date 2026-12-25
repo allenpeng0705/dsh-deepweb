@@ -1,4 +1,4 @@
-# Aurora over Oasis Fjord — self-critique and iteration notes
+# Aurora over DeepWeb Fjord — self-critique and iteration notes
 
 ## Brief -> plan
 - 1280x800 RGB, Photopea URL-script only: `app.documents.add`, `artLayers.add`,

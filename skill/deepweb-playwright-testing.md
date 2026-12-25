@@ -1,11 +1,11 @@
-# Oasis Playwright testing
+# DeepWeb Playwright testing
 
-Load `oasis-browser` first for the shared session, revision, and safety rules. Use this skill for the **Playwright compatibility path**: testing a web app through Playwright locators, assertions, `page.evaluate`, or existing Playwright scripts. Prefer `oasis_native` for Oasis-native capabilities.
+Load `deepweb-browser` first for the shared session, revision, and safety rules. Use this skill for the **Playwright compatibility path**: testing a web app through Playwright locators, assertions, `page.evaluate`, or existing Playwright scripts. Prefer `deepweb_native` for DeepWeb-native capabilities.
 
 ## Workflow
 
-1. Open the target with `oasis_browser action="open"` (use `options.allowPrivateNetwork:true` only for a trusted local target).
-2. Write a Playwright async body for `oasis_browser action="playwright"`.
+1. Open the target with `deepweb_browser action="open"` (use `options.allowPrivateNetwork:true` only for a trusted local target).
+2. Write a Playwright async body for `deepweb_browser action="playwright"`.
 3. Use `page` and Playwright locators for stable role/label/name selectors.
 4. Assert with the in-scope Node `assert` API.
 5. Close the session when done.
@@ -31,7 +31,7 @@ return 'login passed'
 ```
 
 ```text
-oasis_browser action=playwright options={file:"tests/login.playwright.js"}
+deepweb_browser action=playwright options={file:"tests/login.playwright.js"}
 ```
 
 The file is an async function body, not a standalone module. `options.code` and `options.file` are mutually exclusive. `assert`, `page`, `context`, `browser`, `cdp`, `session`, and `helpers` are in scope. Use `await import(...)` inside the body for other Node modules.
@@ -58,10 +58,10 @@ For Playwright-style `expect`, install your own assertion library and load it in
 
 ## Limits
 
-- The plugin exposes the Playwright API in a policy-controlled Oasis session; it does not bundle the `@playwright/test` runner.
+- The plugin exposes the Playwright API in a policy-controlled DeepWeb session; it does not bundle the `@playwright/test` runner.
 - Creating new pages/contexts and changing download behavior through the escape hatch are blocked.
 - Timeouts stop waiting but do not forcibly cancel already-running page code. A timed-out script blocks later page actions until it settles; close the session if needed.
 - The Playwright bridge exposes six native `Oasis.*` CDP methods. Standard Playwright APIs and CDP domains are available.
-- Oasis is pre-alpha; some sites/features are not Chrome-compatible.
+- DeepWeb is pre-alpha; some sites/features are not Chrome-compatible.
 
 See `docs/PLAYWRIGHT.md` for the full guide.

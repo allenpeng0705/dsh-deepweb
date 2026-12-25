@@ -1,6 +1,6 @@
 - insert:
-    - id: '@deepseek-ai/dsh-oasis-browser:host'
-      name: '@deepseek-ai/dsh-oasis-browser'
+    - id: '@deepseek-ai/dsh-deepweb:host'
+      name: '@deepseek-ai/dsh-deepweb'
       config:
         defaultViewport:
           width: 1280

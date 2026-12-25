@@ -1,25 +1,23 @@
-# Oasis Photopea workflows
+# DeepWeb Photopea workflows
 
-Load `oasis-browser` first. Use this skill for Photopea and similar Photoshop-class canvas/desktop web apps. It adapts Oasis's public Photopea skill to this plugin's action set.
+Load `deepweb-browser` first. Use this skill for Photopea and similar Photoshop-class canvas/desktop web apps. It adapts DeepWeb's public Photopea skill to this plugin's action set.
 
-**Native-first:** use `oasis_native` for pen `stroke`/`strokeBatch`, `clickPoint`, gridded captures, and other native `Oasis.*` capabilities. Use `oasis_browser` for Playwright compatibility and the convenient SDL/Playwright workflow.
-
-Reference: https://www.oasiswww.com/skills/oasis-photopea/SKILL.md and https://www.oasiswww.com/spatial/photopea/
+**Native-first:** use `deepweb_native` for pen `stroke`/`strokeBatch`, `clickPoint`, gridded captures, and other native `Oasis.*` capabilities. Use `deepweb_browser` for Playwright compatibility and the convenient SDL/Playwright workflow.
 
 ## Launch
 
 ```text
-oasis_browser action=open url=https://www.photopea.com sessionId=photopea options={profileDir:".oasis/profiles/photopea", downloadsDir:".oasis/exports/photopea"}
+deepweb_browser action=open url=https://www.photopea.com sessionId=photopea options={profileDir:".deepweb/profiles/photopea", downloadsDir:".deepweb/exports/photopea"}
 ```
 
-For native Oasis pen/clickPoint/grid work, launch a separate native session instead:
+For native DeepWeb pen/clickPoint/grid work, launch a separate native session instead:
 
 ```text
-oasis_native action=launch url=https://www.photopea.com sessionId=photopea-native options={profileDir:".oasis/profiles/photopea-native", downloadsDir:".oasis/exports/photopea-native"}
+deepweb_native action=launch url=https://www.photopea.com sessionId=photopea-native options={profileDir:".deepweb/profiles/photopea-native", downloadsDir:".deepweb/exports/photopea-native"}
 ```
 
 - Use a persistent `profileDir` so Photopea keeps its workspace/preferences (including `_ppp`) between sessions.
-- `downloadsDir` is where exports land. The Playwright bridge sets it at launch. `Oasis.setDownloadBehavior` is available only through `oasis_native`, and its download path is workspace-guarded.
+- `downloadsDir` is where exports land. The Playwright bridge sets it at launch. `Oasis.setDownloadBehavior` is available only through `deepweb_native`, and its download path is workspace-guarded.
 - Default `allowPrivateNetwork:false` is correct for Photopea.
 - Photopea is large. Keep one `sessionId` open while working; close it when finished.
 - On the current public site, the first open may land on a marketing page showing **Start using Photopea**. Click that button once and wait for the editor. A persistent profile may skip this next time.
@@ -36,7 +34,7 @@ Click menu items rather than hovering submenu parents; in Photopea a hover may o
 
 Photopea advances its scene frequently because of ads, timers, and editor updates. If a click or fill fails with `stale-revision`, re-observe and retry with the fresh handle/revision. The Playwright bridge (`page.mouse.click` or role/text locators) is a valid fallback when a menu is churning.
 
-Photopea's UI is unsemantic in places, but Oasis SDL exposes styled swatches (`BUTTON bg:#rrggbb`), layer thumbnails, and `<select>` options directly. Prefer those visual cues over guessing DOM selectors.
+Photopea's UI is unsemantic in places, but DeepWeb SDL exposes styled swatches (`BUTTON bg:#rrggbb`), layer thumbnails, and `<select>` options directly. Prefer those visual cues over guessing DOM selectors.
 
 ## Create a new document
 
@@ -44,7 +42,7 @@ Photopea's UI is unsemantic in places, but Oasis SDL exposes styled swatches (`B
    The current New Project dialog defaults to Name `New Project`, Width `1280`, Height `720`, DPI `72`, Background `White`, Mode `RGB`, and Profile `sRGB`.
 2. Find the Name, Width, and Height inputs and fill them in one `fill` call:
    ```text
-   oasis_browser action=fill revision=<revision> options={fields:[
+   deepweb_browser action=fill revision=<revision> options={fields:[
      {handle:"@eName",text:"BenchCard",clear:true},
      {handle:"@eWidth",text:"800",clear:true},
      {handle:"@eHeight",text:"600",clear:true}
@@ -64,9 +62,9 @@ Photopea's UI is unsemantic in places, but Oasis SDL exposes styled swatches (`B
 Example hex entry:
 
 ```text
-oasis_browser action=find query="#:" kind=INPUT
-oasis_browser action=type handle=@eHex revision=<revision> text="1a2b4c" options={clear:true}
-oasis_browser action=press key=Enter
+deepweb_browser action=find query="#:" kind=INPUT
+deepweb_browser action=type handle=@eHex revision=<revision> text="1a2b4c" options={clear:true}
+deepweb_browser action=press key=Enter
 ```
 
 ## Draw and recolor a shape
@@ -74,12 +72,12 @@ oasis_browser action=press key=Enter
 1. `press` `u` to activate the Rectangle tool.
 2. Find the main `CANVAS` and drag across the artboard using its `cssRect`:
    ```text
-   oasis_browser action=drag revision=<revision> options={from:{x:300,y:220},to:{x:740,y:540},steps:10}
+   deepweb_browser action=drag revision=<revision> options={from:{x:300,y:220},to:{x:740,y:540},steps:10}
    ```
    Use viewport coordinates derived from the canvas `cssRect`, not the normalized SDL grid.
 3. To recolor, double-click the shape's layer thumbnail `CANVAS`:
    ```text
-   oasis_browser action=click handle=@eLayerThumb revision=<revision> options={clickCount:2}
+   deepweb_browser action=click handle=@eLayerThumb revision=<revision> options={clickCount:2}
    ```
    Then use the Hex input as above and confirm.
 
@@ -91,7 +89,7 @@ oasis_browser action=press key=Enter
 4. For the canvas point, use the `playwright` action because this plugin has no `clickPoint` action:
    ```js
    await page.mouse.click(520, 380)
-   await page.keyboard.insertText('OASIS')
+   await page.keyboard.insertText('HELLO')
    return 'text inserted'
    ```
 5. Commit by clicking `BUTTON "Confirm"` or pressing `Meta+Enter`.
@@ -105,16 +103,16 @@ Click `Layer` → `Layer Style` → `Drop Shadow`, then click `OK`. Use clicks f
 1. Click `File` → `Export as` → `PNG` → `Save`.
 2. The plugin's download directory was set at launch. Copy the completed download into that workspace directory:
    ```text
-   oasis_browser action=downloads
+   deepweb_browser action=downloads
    ```
 3. Confirm the file exists and has a non-zero size. For visual acceptance, inspect the exported PNG; do not assume success from the click alone.
 4. Use `screenshot` with a handle crop or `fullDocument:true` for surgical visual QA.
 
 ## Canvas painting
 
-This plugin's Playwright bridge exposes only six native `Oasis.*` CDP methods; `Oasis.stroke` and `Oasis.strokeBatch` are not available through the `oasis_browser` actions. For simple mouse strokes, use `playwright` with `page.mouse.move/down/up`. For W3C pen-pressure painting, use the separate `oasis_native` tool (native 22-method CDP); the installed SDK alone does not expose `strokeBatch`.
+This plugin's Playwright bridge exposes only six native `Oasis.*` CDP methods; `Oasis.stroke` and `Oasis.strokeBatch` are not available through the `deepweb_browser` actions. For simple mouse strokes, use `playwright` with `page.mouse.move/down/up`. For W3C pen-pressure painting, use the separate `deepweb_native` tool (native 22-method CDP); the installed SDK alone does not expose `strokeBatch`.
 
-`Oasis.captureViewportImage` with a `grid` overlay is also not exposed through the Playwright bridge; use `oasis_native action=capture` for it, or `screenshot` handle crops and `fullDocument` views for visual QA.
+`Oasis.captureViewportImage` with a `grid` overlay is also not exposed through the Playwright bridge; use `deepweb_native action=capture` for it, or `screenshot` handle crops and `fullDocument` views for visual QA.
 
 ## Scripted painting demo
 
@@ -124,9 +122,9 @@ Photopea's `app` and `SolidColor` globals are not visible to `page.evaluate` in 
 https://www.photopea.com#{"script":"<URL-encoded script>"}
 ```
 
-`examples/photopea-alpine-twilight.js` builds a 13-layer Alpine Twilight scene (sky, stars, moon, mountains, lake, cabin, pines, snow). Open the encoded URL, wait for the editor, screenshot, then export through File → Export as → PNG → Save and `oasis_browser action=downloads`. This is Photopea-scripted painting; use `oasis_native` with `Oasis.strokeBatch` when W3C pen pressure is required.
+`examples/photopea-alpine-twilight.js` builds a 13-layer Alpine Twilight scene (sky, stars, moon, mountains, lake, cabin, pines, snow). Open the encoded URL, wait for the editor, screenshot, then export through File → Export as → PNG → Save and `deepweb_browser action=downloads`. This is Photopea-scripted painting; use `deepweb_native` with `Oasis.strokeBatch` when W3C pen pressure is required.
 
-For a complete native-only example, `docs/PHOTOPEA_NATIVE_PAINTING.md` records a 1024×768 painting made with 38 `Oasis.strokeBatch` calls and 583 strokes through Photopea's UI and native Oasis CDP—no URL script, no Playwright painting.
+For a complete native-only example, `docs/PHOTOPEA_NATIVE_PAINTING.md` records a 1024×768 painting made with 38 `Oasis.strokeBatch` calls and 583 strokes through Photopea's UI and native DeepWeb CDP—no URL script, no Playwright painting.
 
 ## Guardrails
 

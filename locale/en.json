@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Oasis browser",
-    "description": "Adds oasis_browser and oasis_print: use Oasis SDL for accurate rendered element positions and revision-locked page actions, VMPrint for vector PDF and Oasis for PNG, and a Playwright bridge for locator-based automation. No Chromium is installed. Oasis is pre-alpha, blocks private-network egress by default, and uses a proprietary evaluation license. Read the oasis-browser skill before using the tools."
+    "title": "DeepWeb",
+    "description": "Adds deepweb_browser, deepweb_print, deepweb_native, deepweb_visual_diff, and deepweb_markdown_pdf: text-first SDL observation with rendered geometry, revision-locked page actions, native CDP, VMPrint vector PDF and PNG output, screenshot comparison, and Playwright automation without Chromium. Private-network egress is blocked by default. Read the deepweb-browser skill before using the tools."
   }
 }

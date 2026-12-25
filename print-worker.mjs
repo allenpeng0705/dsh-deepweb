@@ -1,6 +1,6 @@
 import { writeFile } from 'node:fs/promises'
-import * as Oasis from '@oasiswww/browser'
-import { createOasisRequestPolicy } from './lib/request-policy.js'
+import * as DeepWeb from '@oasiswww/browser'
+import { createDeepWebRequestPolicy } from './lib/request-policy.js'
 import { redactSensitiveSketch, redactSensitiveSnapshot } from './lib/redact.js'
 
 function pick(value, allowed) {
@@ -28,7 +28,7 @@ function buildLaunchOptions(request) {
     headless: true,
     allowPrivateNetwork: request.allowPrivateNetwork === true,
     strict: request.strict === true,
-    requestPolicy: createOasisRequestPolicy({
+    requestPolicy: createDeepWebRequestPolicy({
       allowPrivateNetwork: request.allowPrivateNetwork === true,
       blockedHostnames: request.blockedHostnames,
     }),
@@ -53,7 +53,7 @@ async function main() {
   const chunks = []
   for await (const chunk of process.stdin) chunks.push(chunk)
   const request = JSON.parse(Buffer.concat(chunks).toString('utf8'))
-  const session = await Oasis.launch(buildLaunchOptions(request))
+  const session = await DeepWeb.launch(buildLaunchOptions(request))
   try {
     const timeoutMs = request.timeoutMs ?? 30000
     if (request.waitSelector !== undefined) await session.waitForSelector(request.waitSelector, { timeoutMs })
@@ -77,7 +77,7 @@ async function main() {
         includeUnpainted: false,
         ...(request.maxBytes === undefined ? {} : { maxBytes: request.maxBytes }),
       })
-      if (!observation.available) throw new Error(`Oasis could not observe the page: ${observation.reason}`)
+      if (!observation.available) throw new Error(`DeepWeb could not observe the page: ${observation.reason}`)
       base.revision = observation.revision ?? base.revision
       if (format === 'sdl-json') {
         const json = redactSensitiveSnapshot(observation.snapshot)

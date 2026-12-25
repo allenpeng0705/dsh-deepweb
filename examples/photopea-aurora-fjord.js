@@ -1,5 +1,5 @@
 /*
- * Oasis Aurora Fjord - a deterministic Photopea URL-script painting.
+ * DeepWeb Aurora Fjord - a deterministic Photopea URL-script painting.
  *
  * Run through Photopea's URL API:
  *   https://www.photopea.com#<encodeURIComponent(JSON.stringify({script}))>
@@ -20,7 +20,7 @@
 
 var W = 1280;
 var H = 800;
-var doc = app.documents.add(W, H, 72, 'Aurora over Oasis Fjord', NewDocumentMode.RGB, DocumentFill.WHITE);
+var doc = app.documents.add(W, H, 72, 'Aurora over DeepWeb Fjord', NewDocumentMode.RGB, DocumentFill.WHITE);
 
 /* ------------------------------------------------------------------ */
 /*  helpers                                                            */

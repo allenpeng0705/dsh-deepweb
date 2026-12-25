@@ -39,8 +39,8 @@ test('searchSceneNodes ranks headings and filters by kind', () => {
 })
 
 test('workspace path resolution blocks symlink escapes', async t => {
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-path-test-'))
-  const outside = await mkdtemp(path.join(tmpdir(), 'oasis-outside-test-'))
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-path-test-'))
+  const outside = await mkdtemp(path.join(tmpdir(), 'deepweb-outside-test-'))
   t.after(async () => {
     await rm(cwd, { recursive: true, force: true })
     await rm(outside, { recursive: true, force: true })

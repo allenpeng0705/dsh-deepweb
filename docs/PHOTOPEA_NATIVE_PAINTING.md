@@ -1,8 +1,8 @@
-# Native Oasis Photopea painting: Aurora over the Fjord
+# Native DeepWeb Photopea painting: Aurora over the Fjord
 
-![Aurora over the Fjord — native Oasis painting](assets/photopea-native-painting.png)
+![Aurora over the Fjord — native DeepWeb painting](assets/photopea-native-painting.png)
 
-This is the **native Oasis painting** proof. A DSH subagent acted as the painter: it used the installed `oasis_native` tool to control Oasis, and Oasis loaded Photopea, read its UI through SDL, clicked/typed/filled controls, and dispatched pen pointer events with `Oasis.strokeBatch`. The artwork was produced from a blank Photopea document using only `oasis_native` and native `Oasis.*` CDP calls—no Photopea URL script, no `page.evaluate`, no Playwright painting, and no imported image.
+This is the **native DeepWeb painting** proof. A DSH subagent acted as the painter: it used the installed `deepweb_native` tool to control DeepWeb, and DeepWeb loaded Photopea, read its UI through SDL, clicked/typed/filled controls, and dispatched pen pointer events with `Oasis.strokeBatch`. The artwork was produced from a blank Photopea document using only `deepweb_native` and native `Oasis.*` CDP calls—no Photopea URL script, no `page.evaluate`, no Playwright painting, and no imported image.
 
 The actual paint is brush output from **`Oasis.strokeBatch`**: 38 batches, 583 strokes, 8,092 pointer samples, 32 foreground colors, and 5 layers.
 
@@ -21,7 +21,7 @@ Final pixel statistics: 1024×768 RGB, 52,882 unique colors, mean luminance 49.0
 
 ## Native path used
 
-`oasis_native` actions: `launch`, `observe`, `find`, `capture`, `call`, `close`.
+`deepweb_native` actions: `launch`, `observe`, `find`, `capture`, `call`, `close`.
 
 Native `Oasis.*` methods used: `Oasis.observeSpatialScene`, `Oasis.findInScene`, `Oasis.captureViewportImage`, `Oasis.clickPoint`, `Oasis.clickHandle`, `Oasis.typeIntoHandle`, `Oasis.fillForm`, `Oasis.pressKey`, `Oasis.strokeBatch`, `Oasis.listDownloads`.
 
@@ -40,5 +40,5 @@ The session was `photopea-native-paint`, viewport 1600×1000. The document was c
 - The model used programmatic pixel/layer checks rather than a vision model; the image is provided for human visual review.
 - Photopea's color picker commits with Enter after focusing a non-input part of the dialog; modifier key chords did not register, so the agent used menu clicks and plain-key shortcuts.
 - The editor screenshot and grid capture retain a small brush-cursor crosshair at the last brush point; the exported PNG is clean.
-- This is the **native Oasis stroke** mode, unlike the earlier [Alpine Twilight](PHOTOPEA.md#painting-demo-oasis-alpine-twilight) and [prompt-driven Aurora Fjord](PHOTOPEA_PROMPT_DEMO.md) demos, which used Photopea's URL scripting API.
-- The official [Oasis Photopea study](https://www.oasiswww.com/spatial/photopea/) documents the larger 6-layer, 286-stroke native pen workflow and grid-crop technique.
+- This is the **native DeepWeb stroke** mode, unlike the earlier [Alpine Twilight](PHOTOPEA.md#painting-demo-deepweb-alpine-twilight) and [prompt-driven Aurora Fjord](PHOTOPEA_PROMPT_DEMO.md) demos, which used Photopea's URL scripting API.
+- For a scripted Photopea workflow, see the [prompt-driven painting demo](PHOTOPEA_PROMPT_DEMO.md).

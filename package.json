@@ -1,8 +1,8 @@
 {
-  "name": "@deepseek-ai/dsh-oasis-browser",
+  "name": "@deepseek-ai/dsh-deepweb",
   "version": "0.1.0",
   "private": true,
-  "description": "Oasis browser integration for DeepSeek Harness: SDL observation, revision-locked actions, VMPrint vector PDF, Oasis PNG, and Playwright compatibility without Chromium.",
+  "description": "DeepWeb browser toolkit for DeepSeek Harness: text-first SDL observation, revision-locked page actions, native CDP, VMPrint vector PDF, visual diff, and Playwright compatibility without Chromium.",
   "type": "module",
   "exports": {
     ".": "./index.js",
@@ -28,7 +28,7 @@
   },
   "dependencies": {
     "@deepseek-ai/schemastery": "3.20.1",
-    "@oasiswww/browser": "0.1.0-prealpha.13",
+    "@oasiswww/browser": "0.1.0-prealpha.15",
     "@oasiswww/playwright": "0.1.0-prealpha.13",
     "markdown-it": "15.2.1",
     "pixelmatch": "8.0.0",

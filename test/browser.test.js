@@ -19,7 +19,7 @@ const CONFIG = {
 }
 
 async function createSession(t) {
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-browser-test-'))
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-browser-test-'))
   const session = new BridgeBrowserSession({
     id: 'test',
     agentKey: 'test-agent',
@@ -47,7 +47,7 @@ button { padding: 10px 16px; }
 <div id="far"><button id="farBtn">Far target</button></div>
 </body></html>`
 
-test('oasis browser observes SDL, validates revisions, and drives page actions', async t => {
+test('DeepWeb browser observes SDL, validates revisions, and drives page actions', async t => {
   const { session, cwd } = await createSession(t)
 
   let result = await session.execute('open', { html: HTML })
@@ -134,7 +134,7 @@ test('oasis browser observes SDL, validates revisions, and drives page actions',
   assert.equal(result.ok, true)
 })
 
-test('oasis browser rejects offscreen handle actions until the target is scrolled into view', async t => {
+test('DeepWeb browser rejects offscreen handle actions until the target is scrolled into view', async t => {
   const { session } = await createSession(t)
   let result = await session.execute('open', { html: '<h1>Top</h1><div style="height:1500px"></div><button>Far</button>' })
   assert.equal(result.ok, true)

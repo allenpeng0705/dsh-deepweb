@@ -36,18 +36,18 @@ function loadRegistration({ registerSkill = true } = {}) {
   }
 }
 
-test('all registered Oasis skills have unique names, descriptions, and non-empty content', async () => {
+test('all registered DeepWeb skills have unique names, descriptions, and non-empty content', async () => {
   const { skills, dispose } = loadRegistration()
   try {
     assert.equal(skills.length, 12)
     assert.equal(new Set(skills.map(skill => skill.name)).size, 12)
     assert.equal(new Set(skills.map(skill => skill.description)).size, 12)
     for (const skill of skills) {
-      assert.equal(skill.provider, '@deepseek-ai/dsh-oasis-browser')
+      assert.equal(skill.provider, '@deepseek-ai/dsh-deepweb')
       assert.equal(skill.source, 'runtime')
       assert.ok(skill.description.length > 30)
       assert.ok(skill.content.length > 500)
-      assert.match(skill.content, /^# Oasis/mu)
+      assert.match(skill.content, /^# DeepWeb/mu)
       assert.doesNotMatch(skill.content, /\b(?:TODO|TBD|FIXME)\b/u)
     }
   } finally {
@@ -61,10 +61,10 @@ test('skill files match the registered set and task skills point to the entry sk
   const { skills, dispose } = loadRegistration()
   try {
     assert.deepEqual(skills.map(skill => skill.name).sort(), fileNames)
-    const entry = skills.find(skill => skill.name === 'oasis-browser')
+    const entry = skills.find(skill => skill.name === 'deepweb-browser')
     for (const skill of skills) {
-      if (skill.name === 'oasis-browser') continue
-      assert.match(skill.content, /Load `oasis-browser` first/u)
+      if (skill.name === 'deepweb-browser') continue
+      assert.match(skill.content, /Load `deepweb-browser` first/u)
       assert.ok(entry.content.includes(skill.name), `${skill.name} is listed in the entry skill`)
     }
   } finally {
@@ -75,9 +75,9 @@ test('skill files match the registered set and task skills point to the entry sk
 test('skill examples use supported browser actions and print formats', async () => {
   const { tools, skills, dispose } = loadRegistration()
   try {
-    const browser = tools.get('oasis_browser')
-    const native = tools.get('oasis_native')
-    const print = tools.get('oasis_print')
+    const browser = tools.get('deepweb_browser')
+    const native = tools.get('deepweb_native')
+    const print = tools.get('deepweb_print')
     const allowedActions = new Set(browser.parameters.properties.action.enum)
     const allowedNativeActions = new Set(native.parameters.properties.action.enum)
     const allowedFormats = new Set(print.parameters.properties.format.enum)
@@ -113,7 +113,7 @@ test('README and USAGE mention every registered skill', async () => {
 test('registerSkill:false keeps tools but registers no skills', async () => {
   const { tools, skills, dispose } = loadRegistration({ registerSkill: false })
   try {
-    assert.deepEqual([...tools.keys()].sort(), ['oasis_browser', 'oasis_markdown_pdf', 'oasis_native', 'oasis_print', 'oasis_visual_diff'])
+    assert.deepEqual([...tools.keys()].sort(), ['deepweb_browser', 'deepweb_markdown_pdf', 'deepweb_native', 'deepweb_print', 'deepweb_visual_diff'])
     assert.equal(skills.length, 0)
   } finally {
     await dispose()

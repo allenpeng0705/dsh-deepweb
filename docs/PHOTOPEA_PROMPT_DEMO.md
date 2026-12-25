@@ -1,10 +1,10 @@
-# Prompt-driven Photopea painting: Aurora over Oasis Fjord
+# Prompt-driven Photopea painting: Aurora over DeepWeb Fjord
 
-This is the prompt-driven companion to the deterministic [Alpine Twilight](PHOTOPEA.md#painting-demo-oasis-alpine-twilight) demo.
+This is the prompt-driven companion to the deterministic [Alpine Twilight](PHOTOPEA.md#painting-demo-deepweb-alpine-twilight) demo.
 
-A fresh DSH subagent was given only the natural-language [painting brief](../examples/photopea-prompt-brief.md). It planned the composition, authored a new Photopea script, ran it through Oasis, inspected the result, made a revision, and exported the final PNG.
+A fresh DSH subagent was given only the natural-language [painting brief](../examples/photopea-prompt-brief.md). It planned the composition, authored a new Photopea script, ran it through DeepWeb, inspected the result, made a revision, and exported the final PNG.
 
-![Aurora over Oasis Fjord](assets/photopea-aurora-fjord.png)
+![Aurora over DeepWeb Fjord](assets/photopea-aurora-fjord.png)
 
 ## The prompt
 
@@ -30,18 +30,18 @@ The final layer stack includes:
 - `27 Shore Pines`, `28 Pines Midground`, `29 Foreground Snow`, `30 Snow Glints`
 - `31 Pines Front Left`, `32 Pines Front Right`, `33 Flying Birds`
 
-## What Oasis did — and did not do
+## What DeepWeb did — and did not do
 
 | Step | Who did it |
 | --- | --- |
 | Read the brief, plan the composition, author the script | DSH subagent |
-| Render Photopea and execute the painting script | **Photopea**, running its URL script API inside Oasis |
-| Render the Photopea page and expose menus/layers/canvas through SDL | **Oasis** |
-| Screenshot the editor and support File → Export as → PNG | **Oasis** + plugin automation |
-| Copy the exported download into the workspace | Plugin `oasis_browser action=downloads` |
+| Render Photopea and execute the painting script | **Photopea**, running its URL script API inside DeepWeb |
+| Render the Photopea page and expose menus/layers/canvas through SDL | **DeepWeb** |
+| Screenshot the editor and support File → Export as → PNG | **DeepWeb** + plugin automation |
+| Copy the exported download into the workspace | Plugin `deepweb_browser action=downloads` |
 | Draw the sky, stars, moon, mountains, lake, observatory, pines | **Photopea's script engine**, driven by the agent-authored script |
 
-Oasis is the browser engine and automation substrate here; it did **not** directly synthesize the brushwork or shapes. The official [Oasis Photopea study](https://www.oasiswww.com/spatial/photopea/) shows the different mode where native Oasis `Oasis.strokeBatch` dispatches pen-pressure strokes directly. The Playwright bridge does not expose `strokeBatch`; the separate `oasis_native` tool does.
+The browser engine and automation substrate is DeepWeb; it did **not** directly synthesize the brushwork or shapes. For the different mode where native `Oasis.strokeBatch` dispatches pen-pressure strokes directly, see the [native painting report](PHOTOPEA_NATIVE_PAINTING.md). The Playwright bridge does not expose `strokeBatch`; the separate `deepweb_native` tool does.
 
 ## The iteration
 
@@ -73,10 +73,10 @@ The full self-critique and pixel evidence are in [PHOTOPEA_AURORA_FJORD_CRITIQUE
 
 1. DSH subagent read the brief.
 2. It authored a new Photopea URL script (not a copy of Alpine Twilight) using `app.documents.add`, `artLayers.add`, `SolidColor`, polygon `selection.select`, and `selection.fill`, plus layer opacity and Gaussian blur.
-3. It opened Photopea through the installed Oasis plugin using the URL script API.
-4. Oasis rendered the page; the agent observed layers, saved a first screenshot, and used pixel/color analysis because the model has no image input.
+3. It opened Photopea through the installed DeepWeb plugin using the URL script API.
+4. DeepWeb rendered the page; the agent observed layers, saved a first screenshot, and used pixel/color analysis because the model has no image input.
 5. It revised the script and rendered again.
-6. It exported the final PNG through **File → Export as → PNG → Save**, then used `oasis_browser action=downloads` to copy the file into the workspace.
+6. It exported the final PNG through **File → Export as → PNG → Save**, then used `deepweb_browser action=downloads` to copy the file into the workspace.
 7. The session was closed and temporary redirect files were removed.
 
 For a long script URL, the agent used a temporary localhost page that redirects to the Photopea URL and opened it with `options.allowPrivateNetwork:true`. This is a tooling detail, not a requirement of the painting workflow.
@@ -85,6 +85,6 @@ For a long script URL, the agent used a temporary localhost page that redirects 
 
 - This is **prompt-driven planning and code generation**, not a diffusion/image-generation model. The image is produced by Photopea from the agent-authored deterministic script.
 - The agent used **programmatic visual checks** (pixel luminance, palette fractions, layer counts, SDL) rather than a vision model. The final image still deserves a human visual review.
-- This is **Photopea scripting**, not Oasis native `Oasis.strokeBatch` pen-pressure painting. The official [Photopea study](https://www.oasiswww.com/spatial/photopea/) covers the native 6-layer, 286-stroke pen workflow; the Playwright bridge does not expose `strokeBatch`, while the separate `oasis_native` tool does.
+- This is **Photopea scripting**, not native `Oasis.strokeBatch` pen-pressure painting. See the [native painting report](PHOTOPEA_NATIVE_PAINTING.md) for the pen workflow; the Playwright bridge does not expose `strokeBatch`, while the separate `deepweb_native` tool does.
 - The editor screenshot is the 1280×800 viewport after `fitTheArea()`; Photopea fits height here, so the screenshot clips the artboard sides. The exported PNG is the full 1280×800 artwork.
 - Photopea's `app` and `SolidColor` globals are not visible to `page.evaluate` in the main page; the URL script API is the working script path.

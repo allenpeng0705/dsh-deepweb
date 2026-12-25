@@ -31,7 +31,7 @@ test('browser navigation supports back, forward, and reload with fresh SDL', asy
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   t.after(() => new Promise(resolve => server.close(resolve)))
   const base = `http://127.0.0.1:${server.address().port}`
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-navigation-test-'))
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-navigation-test-'))
   const session = new BridgeBrowserSession({
     id: 'navigation',
     agentKey: 'test-agent',

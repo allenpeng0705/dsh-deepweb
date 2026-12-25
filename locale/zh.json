@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Oasis 浏览器",
-    "description": "新增 oasis_browser 与 oasis_print：使用 Oasis SDL 获取精确的渲染位置和带 revision 的页面操作，使用 VMPrint 输出矢量 PDF、使用 Oasis 输出 PNG，并通过 Playwright 桥接进行 locator 自动化。不会安装 Chromium。Oasis 仍处于 pre-alpha，默认阻止私有网络访问，并采用专有评估许可。使用工具前请先阅读 oasis-browser 技能。"
+    "title": "DeepWeb",
+    "description": "新增 deepweb_browser、deepweb_print、deepweb_native、deepweb_visual_diff 与 deepweb_markdown_pdf：文本优先的 SDL 观察与渲染几何信息、带 revision 的页面操作、原生 CDP、VMPrint 矢量 PDF 与 PNG 输出、截图对比，以及无需 Chromium 的 Playwright 自动化。默认阻止私有网络外联。使用工具前请先阅读 deepweb-browser 技能。"
   }
 }

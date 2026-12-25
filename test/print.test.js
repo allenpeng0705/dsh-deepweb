@@ -11,8 +11,8 @@ body { font: 20px system-ui; }
 @page { size: A4; margin: 0.5in; }
 </style></head><body><h1>Print test</h1><p>Hello VMPrint</p></body></html>`
 
-test('oasis print produces PDF, PNG, SDL, SDL JSON, and HTML from native SDK', async t => {
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-print-test-'))
+test('deepweb print produces PDF, PNG, SDL, SDL JSON, and HTML from native SDK', async t => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-print-test-'))
   t.after(async () => { await rm(cwd, { recursive: true, force: true }) })
   for (const format of ['pdf', 'png', 'sdl', 'sdl-json', 'html']) {
     const outputPath = path.join(cwd, `out.${format === 'sdl-json' ? 'json' : format}`)
@@ -34,8 +34,8 @@ test('oasis print produces PDF, PNG, SDL, SDL JSON, and HTML from native SDK', a
   }
 })
 
-test('oasis print redacts password and token-like values in SDL and SDL JSON', async t => {
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-print-redact-'))
+test('deepweb print redacts password and token-like values in SDL and SDL JSON', async t => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-print-redact-'))
   t.after(async () => { await rm(cwd, { recursive: true, force: true }) })
   const html = '<label>Password <input type="password" value="initial-secret"></label><label>Token <input value="token-value"></label>'
   for (const format of ['sdl', 'sdl-json']) {
@@ -54,8 +54,8 @@ test('oasis print redacts password and token-like values in SDL and SDL JSON', a
   }
 })
 
-test('oasis print renders a timeline PDF deck when frames are requested', async t => {
-  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-print-timeline-'))
+test('deepweb print renders a timeline PDF deck when frames are requested', async t => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'deepweb-print-timeline-'))
   t.after(async () => { await rm(cwd, { recursive: true, force: true }) })
   const html = `<!doctype html><html><head><title>Timeline</title><style>
   @keyframes slide { from { transform: translateX(0); } to { transform: translateX(120px); } }
