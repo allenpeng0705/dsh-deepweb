@@ -14,6 +14,10 @@
 
 Oasis 官方：[oasiswww.com](https://www.oasiswww.com/) · [开始使用](https://www.oasiswww.com/start/) · [Photopea 研究](https://www.oasiswww.com/spatial/photopea/) · [Print Studio](https://www.oasiswww.com/print/) · [Playwright 指南](https://www.oasiswww.com/library/#playwright) · [空间协议](https://www.oasiswww.com/spatial/protocol/)
 
+> **Token 效率是核心收益。** SDL 将稳定后的页面转为紧凑文本与几何信息，使 DSH 无需截图/OCR 循环即可推理和操作。Oasis 官方 [Photopea 研究](https://www.oasiswww.com/spatial/photopea/) 显示：**0 张操作引导截图、0 个视觉 token，LLM 输入成本比 ARIA+视觉低 2.7×–3.1×，比 DOM/AXTree 循环低 27×–57×**。
+
+> **SDL 也让浏览器操作更容易、更准确。** 智能体无需从像素中猜测选择器或点击坐标，而是获得受修订号锁定的 `@eN` 句柄、几何信息、可见性/遮挡状态和控件状态。插件会预先校验每个句柄，并在目标过期、位于屏幕外或被遮挡时按失败关闭原则拒绝执行。
+
 <a id="native-photopea-painting"></a>
 
 ## 原生 Photopea 绘画
@@ -41,7 +45,7 @@ DSH 子智能体 → oasis_native → 原生 Oasis CDP → Photopea UI → Oasis
 | 层级 | DSH 获得的能力 |
 | --- | --- |
 | **Oasis 引擎** | 运行在 Node.js 中的真正 JavaScript 浏览器引擎——独立于 Chromium/WebKit/Gecko——支持 macOS、Windows 和无头 Linux。 |
-| **SDL** | 稳定后的视觉场景以文本呈现：`@eN` 句柄、0–100 几何、角色、文本、状态、链接和视觉线索。智能体无需 OCR 或截图优先循环即可推理、查找、比较差异并操作。 |
+| **SDL** | 稳定后的视觉场景以紧凑文本呈现——这是主要的 token 节省路径，也是更准确的控制接口：`@eN` 句柄、0–100 几何、角色、文本、状态、链接和视觉线索。智能体无需 OCR 或截图优先循环即可推理、查找、比较差异并操作。 |
 | **原生 Oasis CDP** | 完整的 22 方法 `Oasis.*` 接口：钢笔 `stroke`/`strokeBatch`、`clickPoint`、网格截图、原生查找/差异比较/填充、文件输入、下载等。 |
 | **VMPrint** | 从实时页面、HTML 或 Markdown 在进程内生成矢量 PDF：分页或连续布局、print/screen 媒体、纸张控制以及时间线 PDF 演示——无需 Chromium。 |
 | **工具集** | 五个 DSH 工具——`oasis_browser`、`oasis_native`、`oasis_print`、`oasis_visual_diff`、`oasis_markdown_pdf`——加上十二个面向 Photopea、调试、研究、QA、报告和会话的技能。 |
@@ -67,9 +71,9 @@ DSH 子智能体 → oasis_native → 原生 Oasis CDP → Photopea UI → Oasis
 
 Oasis 不是薄薄一层自动化封装。它是一个在 Node.js 内部渲染并把结果暴露为结构化空间数据的 JavaScript 浏览器引擎。DSH 从同一引擎获得三种不同的优势：**SDL** 用于节省 token 的理解，**原生 CDP** 用于精确操作，**VMPrint** 用于矢量发布。Playwright 仍作为兼容层保留，但不再是集成的中心。
 
-### 节省 token：以 SDL 而非截图查看页面
+### 大幅节省 token：以 SDL 而非截图查看页面
 
-**SDL 是页面理解的真相来源**：文本与几何，而非像素。截图用于视觉 QA，不用于寻找控件。
+**SDL 是页面理解的真相来源**：文本与几何，而非像素。它让浏览器操作更容易、更准确——受修订号锁定的句柄、可见性/遮挡信息和状态取代了选择器猜测与截图坐标点击。截图用于视觉 QA，不用于寻找控件。
 
 - Oasis 将稳定后的页面投影为紧凑的 **空间描述语言（Spatial Description Language，SDL）**草图：`@eN` 句柄、0–100 矩形、角色、文本、状态、链接和视觉线索。
 - `find` 返回精确的 `cssRect` 和 `viewportRect`；`observe compact:true` 返回几何信息和标签，而不会返回完整草图或快照；`diff` 只返回变更。

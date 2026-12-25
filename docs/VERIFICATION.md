@@ -4,7 +4,7 @@ Date: 2026-12-25. DSH version: `0.3.0-rc.4`; profile: `web`; Node: `24.11.1`; ho
 
 ## Automated tests
 
-`npm test` passed 41/41 tests in about 39.5 s:
+`npm test` passed 41/41 tests in about 40.3 s:
 
 - Oasis bridge session: open HTML, observe SDL, find with `cssRect`, click with revision, type, select, evaluate, scroll to an offscreen button, handle crop, full-document screenshot, VMPrint PDF, Playwright snippet, CDP `Page.getFrameTree`, and close.
 - Fail-closed behavior: stale revision is refused after an action; an offscreen target is refused until scrolled into view.

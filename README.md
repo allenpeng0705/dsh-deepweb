@@ -14,6 +14,10 @@
 
 Official Oasis: [oasiswww.com](https://www.oasiswww.com/) · [Get Started](https://www.oasiswww.com/start/) · [Photopea study](https://www.oasiswww.com/spatial/photopea/) · [Print Studio](https://www.oasiswww.com/print/) · [Playwright guide](https://www.oasiswww.com/library/#playwright) · [Spatial Protocol](https://www.oasiswww.com/spatial/protocol/)
 
+> **Token efficiency is the headline benefit.** SDL turns the settled page into compact text and geometry, so DSH can reason and act without a screenshot/OCR loop. Oasis's official [Photopea study](https://www.oasiswww.com/spatial/photopea/) reports **0 pilot screenshots, 0 vision tokens, 2.7×–3.1× lower LLM input cost than ARIA+vision, and 27×–57× lower than DOM/AXTree loops**.
+
+> **SDL also makes browser manipulation easier and more accurate.** Instead of guessing selectors or click coordinates from pixels, the agent gets revision-bound `@eN` handles, geometry, visibility/occlusion, and state. The plugin preflights every handle and fails closed on stale, offscreen, or occluded targets.
+
 ## Native Photopea painting
 
 ![Aurora over the Fjord — native Oasis painting](docs/assets/photopea-native-painting.png)
@@ -39,7 +43,7 @@ Artifacts: [final PNG](docs/assets/photopea-native-painting.png) · [editor scre
 | Layer | What DSH gets |
 | --- | --- |
 | **Oasis engine** | A real JavaScript browser engine running in Node.js—independent of Chromium/WebKit/Gecko—on macOS, Windows, and headless Linux. |
-| **SDL** | The settled visual scene as text: `@eN` handles, 0–100 geometry, roles, text, state, links, and visual cues. Agents can reason, find, diff, and act without OCR or a screenshot-first loop. |
+| **SDL** | The settled visual scene as compact text—the main token-saving path and a more accurate control surface: `@eN` handles, 0–100 geometry, roles, text, state, links, and visual cues. Agents can reason, find, diff, and act without OCR or a screenshot-first loop. |
 | **Native Oasis CDP** | The full 22-method `Oasis.*` surface: pen `stroke`/`strokeBatch`, `clickPoint`, grid captures, native find/diff/fill, file inputs, downloads, and more. |
 | **VMPrint** | In-process vector PDF from live pages, HTML, or Markdown: paged or continuous layouts, print/screen media, paper controls, and timeline PDF decks—without Chromium. |
 | **Toolbelt** | Five DSH tools—`oasis_browser`, `oasis_native`, `oasis_print`, `oasis_visual_diff`, `oasis_markdown_pdf`—plus twelve focused skills for Photopea, debugging, research, QA, reports, and sessions. |
@@ -65,9 +69,9 @@ Use **`oasis_browser`** as the **Playwright compatibility layer**: Playwright lo
 
 Oasis is not a thin automation wrapper. It is a JavaScript browser engine that renders inside Node.js and exposes the result as structured spatial data. DSH gets three distinct advantages from the same engine: **SDL** for token-efficient understanding, **native CDP** for precise actuation, and **VMPrint** for vector publishing. Playwright remains available for compatibility, but it is no longer the center of the integration.
 
-### Save tokens: see the page as SDL, not screenshots
+### Save tokens massively: see the page as SDL, not screenshots
 
-**SDL is the source of truth** for page understanding: text and geometry, not pixels. Use screenshots for visual QA, not for finding controls.
+**SDL is the source of truth** for page understanding: text and geometry, not pixels. It makes browser manipulation easier and more accurate—revision-bound handles, visibility/occlusion, and state replace selector guesses and screenshot-coordinate clicks. Use screenshots for visual QA, not for finding controls.
 
 - Oasis projects the settled page into a compact **Spatial Description Language (SDL)** sketch: `@eN` handles, 0–100 rectangles, roles, text, state, links, and visual cues.
 - `find` returns exact `cssRect` and `viewportRect`; `observe compact:true` returns geometry and labels without a full sketch or snapshot; `diff` returns only changes.
