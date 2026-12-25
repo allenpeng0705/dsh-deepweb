@@ -1,0 +1,46 @@
+{
+  "name": "@deepseek-ai/dsh-oasis-browser",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Oasis browser integration for DeepSeek Harness: SDL observation, revision-locked actions, VMPrint vector PDF, Oasis PNG, and Playwright compatibility without Chromium.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "bridge-child.mjs",
+    "lib",
+    "print-worker.mjs",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "skill",
+    "examples",
+    "icon.svg",
+    "README.md",
+    "docs"
+  ],
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "3.20.1",
+    "@oasiswww/browser": "0.1.0-prealpha.13",
+    "@oasiswww/playwright": "0.1.0-prealpha.13",
+    "markdown-it": "15.2.1",
+    "pixelmatch": "8.0.0",
+    "playwright-core": "1.66.1",
+    "pngjs": "7.0.0"
+  },
+  "engines": {
+    "node": ">=22.12.0",
+    "dsh": "^0.3.0-rc.4"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

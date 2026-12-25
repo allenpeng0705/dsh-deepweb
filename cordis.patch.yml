@@ -1,0 +1,18 @@
+- insert:
+    - id: '@deepseek-ai/dsh-oasis-browser:host'
+      name: '@deepseek-ai/dsh-oasis-browser'
+      config:
+        defaultViewport:
+          width: 1280
+          height: 800
+        allowPrivateNetwork: false
+        blockedHostnames: []
+        allowOutsideWorkspace: false
+        revisionPolicy: strict
+        maxSessionsPerAgent: 2
+        maxNativeSessionsPerAgent: 2
+        actionTimeoutMs: 30000
+        scriptTimeoutMs: 120000
+        printTimeoutMs: 120000
+        maxOutputChars: 24000
+        registerSkill: true

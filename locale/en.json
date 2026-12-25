@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Oasis browser",
+    "description": "Adds oasis_browser and oasis_print: use Oasis SDL for accurate rendered element positions and revision-locked page actions, VMPrint for vector PDF and Oasis for PNG, and a Playwright bridge for locator-based automation. No Chromium is installed. Oasis is pre-alpha, blocks private-network egress by default, and uses a proprietary evaluation license. Read the oasis-browser skill before using the tools."
+  }
+}

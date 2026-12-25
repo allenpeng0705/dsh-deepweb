@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Oasis 浏览器",
+    "description": "新增 oasis_browser 与 oasis_print：使用 Oasis SDL 获取精确的渲染位置和带 revision 的页面操作，使用 VMPrint 输出矢量 PDF、使用 Oasis 输出 PNG，并通过 Playwright 桥接进行 locator 自动化。不会安装 Chromium。Oasis 仍处于 pre-alpha，默认阻止私有网络访问，并采用专有评估许可。使用工具前请先阅读 oasis-browser 技能。"
+  }
+}
