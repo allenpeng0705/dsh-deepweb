@@ -104,3 +104,64 @@ test('NativeOasisSession uses an ephemeral profile unless profileDir is provided
   assert.ok(args.includes('--profile-dir=' + path.join(process.cwd(), '.oasis/profiles/native-lifecycle')))
   assert.equal(args.includes('--ephemeral'), false)
 })
+
+test('oasis_native persistent profile keeps cookies across sessions and ephemeral does not', async t => {
+  const server = http.createServer((request, response) => {
+    const set = request.url?.startsWith('/set')
+    response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
+    response.end(`<!doctype html><title>Native Profile Test</title><div id="cookie"></div><script>
+      ${set ? "document.cookie='native=persist; Max-Age=3600; Path=/';" : ''}
+      document.getElementById('cookie').textContent = 'cookie:' + document.cookie
+    </script>`)
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => new Promise(resolve => server.close(resolve)))
+  const url = `http://127.0.0.1:${server.address().port}`
+  const cwd = await mkdtemp(path.join(tmpdir(), 'oasis-native-profile-'))
+  const { native, disposers } = createContext(cwd, {})
+  t.after(async () => {
+    for (const dispose of disposers.reverse()) await dispose()
+    await rm(cwd, { recursive: true, force: true })
+  })
+  const exec = { signal: new AbortController().signal, agent: { id: 'native-profile-agent', session: { header: { cwd } } } }
+  const profileDir = path.join(cwd, 'profile')
+
+  let result = await native.execute({
+    action: 'launch',
+    url: `${url}/set`,
+    sessionId: 'persist1',
+    options: { allowPrivateNetwork: true, profileDir },
+  }, exec)
+  assert.equal(result.ok, true, result.text)
+  result = await native.execute({ action: 'observe', sessionId: 'persist1', params: { mode: 'viewport' } }, exec)
+  assert.equal(result.ok, true, result.text)
+  assert.match(result.text, /native=persist/u)
+  result = await native.execute({ action: 'close', sessionId: 'persist1' }, exec)
+  assert.equal(result.ok, true, result.text)
+
+  result = await native.execute({
+    action: 'launch',
+    url: `${url}/show`,
+    sessionId: 'persist2',
+    options: { allowPrivateNetwork: true, profileDir },
+  }, exec)
+  assert.equal(result.ok, true, result.text)
+  result = await native.execute({ action: 'observe', sessionId: 'persist2', params: { mode: 'viewport' } }, exec)
+  assert.equal(result.ok, true, result.text)
+  assert.match(result.text, /native=persist/u)
+  result = await native.execute({ action: 'close', sessionId: 'persist2' }, exec)
+  assert.equal(result.ok, true, result.text)
+
+  result = await native.execute({
+    action: 'launch',
+    url: `${url}/show`,
+    sessionId: 'ephemeral',
+    options: { allowPrivateNetwork: true },
+  }, exec)
+  assert.equal(result.ok, true, result.text)
+  result = await native.execute({ action: 'observe', sessionId: 'ephemeral', params: { mode: 'viewport' } }, exec)
+  assert.equal(result.ok, true, result.text)
+  assert.doesNotMatch(result.text, /native=persist/u)
+  result = await native.execute({ action: 'close', sessionId: 'ephemeral' }, exec)
+  assert.equal(result.ok, true, result.text)
+})

@@ -4,7 +4,7 @@ Date: 2026-12-25. DSH version: `0.3.0-rc.4`; profile: `web`; Node: `24.11.1`; ho
 
 ## Automated tests
 
-`npm test` passed 41/41 tests in about 40.3 s:
+`npm test` passed 44/44 tests in about 44.0 s:
 
 - Oasis bridge session: open HTML, observe SDL, find with `cssRect`, click with revision, type, select, evaluate, scroll to an offscreen button, handle crop, full-document screenshot, VMPrint PDF, Playwright snippet, CDP `Page.getFrameTree`, and close.
 - Fail-closed behavior: stale revision is refused after an action; an offscreen target is refused until scrolled into view.
@@ -15,6 +15,9 @@ Date: 2026-12-25. DSH version: `0.3.0-rc.4`; profile: `web`; Node: `24.11.1`; ho
 - Native Oasis CDP test: `oasis_native` launched a separate `oasis serve` session, found the canvas, executed `Oasis.strokeBatch`, confirmed `pointerType:pen` and pressure > 0, saved a gridded `captureViewportImage` PNG, and closed the session. It also rejected standard CDP through `call` and outside-workspace `setInputFiles`/`setDownloadBehavior`/capture paths.
 - Native method coverage: a local page exercised all 22 `Oasis.*` methods—observe, find, resolve, clickHandle, clickPoint, diff, select, hover, drag, stroke, strokeBatch, pressKey, type, fillForm, setInputFiles, setDownloadBehavior, listDownloads, scroll, scrollToHandle, captureViewportImage, back, and forward. The test asserts the complete method set was called.
 - Native lifecycle/policy: no-session errors, blocked-hostname and invalid-URL rejection, `maxNativeSessionsPerAgent`, close/reopen, and the `--ephemeral` default without `profileDir`.
+- Native redaction/validation: native `observe`/`call` snapshots redact password/token values, native `findInScene` matches never expose sensitive href values, and invalid `setInputFiles`/`setDownloadBehavior` parameter shapes are rejected.
+- Native persistent profile: a cookie survives close/reopen with `profileDir`; a session without `profileDir` does not inherit it.
+- README regression: English/Chinese READMEs link to each other, logo/native-demo assets exist, the native demo is referenced in both languages, scripted Photopea demos are absent, and `README.zh.md` is included in package files.
 - Security tests: request policy blocks credentials, non-web protocols, and configured hostnames; password/OTP-like values are redacted from SDL, diffs, and structured snapshots in a live Oasis session.
 - Print redaction: one-shot `oasis_print` SDL and SDL JSON omit password/token-like values; browser URLs are restricted to http(s).
 - Snapshot visibility: `observe` with `includeSnapshot:true` now renders redacted `Snapshot JSON` in the model-facing text, and Oasis-shaped values returned through `eval`/`playwright` are structurally redacted too.

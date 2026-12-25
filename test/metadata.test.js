@@ -44,3 +44,25 @@ test('bundle follows the scoped DSH naming convention and ships display metadata
   assert.equal(skills.length, 12)
   for (const skill of skills) assert.match(skill, /^# Oasis/mu)
 })
+
+test('README language pair, logos, native demo, and package entries stay linked', async () => {
+  const manifest = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'))
+  const english = await readFile(path.join(root, 'README.md'), 'utf8')
+  const chinese = await readFile(path.join(root, 'README.zh.md'), 'utf8')
+  assert.match(english, /href="README\.zh\.md"/u)
+  assert.match(chinese, /href="README\.md"/u)
+  assert.match(english, /docs\/assets\/oasis\.jpg/u)
+  assert.match(chinese, /docs\/assets\/oasis\.jpg/u)
+  assert.match(english, /docs\/assets\/photopea-native-painting\.png/u)
+  assert.match(chinese, /docs\/assets\/photopea-native-painting\.png/u)
+  assert.doesNotMatch(english, /Scripted Photopea demo|photopea-alpine-twilight\.png|photopea-aurora-fjord\.png/u)
+  assert.doesNotMatch(chinese, /脚本化 Photopea 演示|photopea-alpine-twilight\.png|photopea-aurora-fjord\.png/u)
+  assert.ok(manifest.files.includes('README.zh.md'))
+  for (const asset of [
+    'docs/assets/oasis.jpg',
+    'docs/assets/deepseek-logo.svg',
+    'docs/assets/photopea-native-painting.png',
+  ]) {
+    assert.ok((await readFile(path.join(root, asset))).length > 0, `${asset} exists`)
+  }
+})

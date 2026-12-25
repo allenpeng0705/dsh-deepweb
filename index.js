@@ -6,7 +6,7 @@ import { BridgeBrowserSession } from './lib/browser.js'
 import { markdownToHtml } from './lib/markdown.js'
 import { NativeOasisSession } from './lib/native-oasis.js'
 import { runPrint } from './lib/print.js'
-import { redactOasisResult } from './lib/redact.js'
+import { isSensitiveSceneNode, redactOasisResult } from './lib/redact.js'
 import { createOasisRequestPolicy } from './lib/request-policy.js'
 import { comparePngFiles } from './lib/visual-diff.js'
 import {
@@ -861,6 +861,22 @@ async function prepareNativeCallParams(method, params, cwd, config) {
   return params
 }
 
+function redactNativeFindResult(result) {
+  if (!result || !Array.isArray(result.matches)) return result
+  return {
+    ...result,
+    matches: result.matches.map(match => {
+      if (!isSensitiveSceneNode(match)) return match
+      const redacted = { ...match }
+      delete redacted.href
+      delete redacted.value
+      delete redacted.placeholder
+      delete redacted.options
+      return redacted
+    }),
+  }
+}
+
 function nativeTool(manager, config) {
   const ctx = ctxFrom(manager)
   return {
@@ -955,7 +971,7 @@ function nativeTool(manager, config) {
           return finish({ ok: true, text: truncateText(text, config.maxOutputChars), result: safeJsonValue(result, config.maxOutputChars) })
         }
         if (action === 'find') {
-          const result = redactOasisResult(await session.send('Oasis.findInScene', params))
+          const result = redactNativeFindResult(redactOasisResult(await session.send('Oasis.findInScene', params)))
           return finish({ ok: true, text: truncateText(`Native Oasis find returned:\n${JSON.stringify(result, null, 2)}`, config.maxOutputChars), result: safeJsonValue(result, config.maxOutputChars) })
         }
         if (action === 'capture') {
@@ -983,7 +999,9 @@ function nativeTool(manager, config) {
           if (!args.method.startsWith('Oasis.')) throw new Error('action "call" accepts Oasis.* methods only; use oasis_browser action="cdp" for standard CDP domains')
           const callParams = await prepareNativeCallParams(args.method, params, cwd, config)
           const raw = await session.send(args.method, callParams)
-          const result = redactOasisResult(raw)
+          const result = args.method === 'Oasis.findInScene'
+            ? redactNativeFindResult(redactOasisResult(raw))
+            : redactOasisResult(raw)
           if (args.method === 'Oasis.captureViewportImage' && result && typeof result === 'object' && 'data' in result) {
             const meta = { ...result, note: 'Base64 image data omitted; use action "capture" with a path.' }
             delete meta.data
