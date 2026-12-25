@@ -62,6 +62,14 @@ Oasis loaded/rendered Photopea, exposed the UI via SDL, captured screenshots, an
 
 Full process, metrics, iteration notes, and artifact links: [PHOTOPEA_PROMPT_DEMO.md](PHOTOPEA_PROMPT_DEMO.md).
 
+## Native painting demo: Aurora over the Fjord
+
+![Aurora over the Fjord — native Oasis painting](assets/photopea-native-painting.png)
+
+This is the **native Oasis painting** proof: a blank 1024×768 Photopea document painted through `oasis_native` only, with no Photopea URL script, no `page.evaluate`, no Playwright painting, and no imported image. The final image used **38 `Oasis.strokeBatch` calls, 583 strokes, 8,092 pointer samples, 32 colors, and 5 layers**.
+
+The full process and artifacts are in [PHOTOPEA_NATIVE_PAINTING.md](PHOTOPEA_NATIVE_PAINTING.md), with the detailed stroke report in [examples/photopea-native-painting-report.md](../examples/photopea-native-painting-report.md).
+
 Then observe/find/click with the returned revision. The skill contains recipes for:
 
 - New document (`File → New...`)

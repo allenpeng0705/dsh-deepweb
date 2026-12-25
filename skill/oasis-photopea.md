@@ -126,6 +126,8 @@ https://www.photopea.com#{"script":"<URL-encoded script>"}
 
 `examples/photopea-alpine-twilight.js` builds a 13-layer Alpine Twilight scene (sky, stars, moon, mountains, lake, cabin, pines, snow). Open the encoded URL, wait for the editor, screenshot, then export through File → Export as → PNG → Save and `oasis_browser action=downloads`. This is Photopea-scripted painting; use `oasis_native` with `Oasis.strokeBatch` when W3C pen pressure is required.
 
+For a complete native-only example, `docs/PHOTOPEA_NATIVE_PAINTING.md` records a 1024×768 painting made with 38 `Oasis.strokeBatch` calls and 583 strokes through Photopea's UI and native Oasis CDP—no URL script, no Playwright painting.
+
 ## Guardrails
 
 - Re-observe when a handle is stale, moved, removed, occluded, or its value changed.

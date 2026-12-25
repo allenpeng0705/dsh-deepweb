@@ -186,6 +186,8 @@ oasis_native action=capture sessionId=native path=grid.png params={handle:"@eCan
 
 Native methods include `stroke`, `strokeBatch`, `clickPoint`, `captureViewportImage` with grid, `findInScene`, `diffSpatialScene`, `selectOption`, `hoverHandle`, `drag`, `fillForm`, `setInputFiles`, `setDownloadBehavior`, `listDownloads`, `scrollToHandle`, and more. `action=call` accepts `Oasis.*` methods only; use `oasis_browser action=cdp` for standard CDP domains. Native file inputs and download paths are workspace-guarded. Native handles/revisions are separate from `oasis_browser`; load the `oasis-native` skill for the full method list and painting recipe.
 
+See [PHOTOPEA_NATIVE_PAINTING.md](PHOTOPEA_NATIVE_PAINTING.md) for a complete 583-stroke Photopea painting made through `oasis_native` only.
+
 ## Screenshots and PDF
 
 Viewport screenshot:

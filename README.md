@@ -1,3 +1,13 @@
+<p align="center">
+  <a href="https://www.oasiswww.com/"><img src="docs/assets/oasis-logo.webp" alt="Oasis" height="56"></a>
+  <span>&nbsp;&nbsp;×&nbsp;&nbsp;</span>
+  <a href="https://www.deepseek.com/"><img src="docs/assets/deepseek-logo.svg" alt="DeepSeek" height="28"></a>
+</p>
+
+<p align="center"><sub>Oasis browser engine × DeepSeek Harness</sub></p>
+
+<p align="center"><a href="README.md">English</a> · <a href="README.zh.md">中文</a></p>
+
 # Oasis browser for DeepSeek Harness
 
 `@deepseek-ai/dsh-oasis-browser` is a Host-only DeepSeek Harness bundle that adds Oasis (`@oasiswww/browser`) as a browser tool. It provides a stateful browser, SDL observation, revision-locked page actions, VMPrint output, and Playwright compatibility without Chromium.
@@ -5,6 +15,20 @@
 Official Oasis: [oasiswww.com](https://www.oasiswww.com/) · [Get Started](https://www.oasiswww.com/start/) · [Photopea study](https://www.oasiswww.com/spatial/photopea/) · [Print Studio](https://www.oasiswww.com/print/) · [Playwright guide](https://www.oasiswww.com/library/#playwright) · [Spatial Protocol](https://www.oasiswww.com/spatial/protocol/)
 
 > Oasis is **Pre-Alpha**, independent of Chromium/WebKit/Gecko, and distributed under a proprietary pre-alpha evaluation license. Its web-platform coverage is partial. Review the license before redistribution or production use. The source-backed investigation is in `docs/OASIS_RESEARCH.md`.
+
+## Native Photopea painting
+
+![Aurora over the Fjord — native Oasis painting](docs/assets/photopea-native-painting.png)
+
+This is the **native Oasis painting** proof. A blank Photopea document was painted entirely through `oasis_native` and native `Oasis.*` CDP calls—no Photopea URL script, no `page.evaluate`, no Playwright painting, and no imported image.
+
+- **38 `Oasis.strokeBatch` calls**
+- **583 strokes / 8,092 pointer samples**
+- **32 foreground colors / 5 layers**
+- **1024×768 final PNG**, 461,601 bytes, 52,882 unique colors
+- Native methods included `clickPoint`, `clickHandle`, `typeIntoHandle`, `fillForm`, `pressKey`, `strokeBatch`, `captureViewportImage`, and `listDownloads`
+
+Artifacts: [final PNG](docs/assets/photopea-native-painting.png) · [editor screenshot](docs/assets/photopea-native-painting-editor.png) · [grid crop](docs/assets/photopea-native-paint-grid.png) · [prompt brief](examples/photopea-native-prompt-brief.md) · [full report](examples/photopea-native-painting-report.md) · [process notes](docs/PHOTOPEA_NATIVE_PAINTING.md).
 
 ## What you get
 
@@ -60,7 +84,7 @@ Oasis is a JavaScript browser engine that runs inside Node.js. DSH gets a real r
 
 - Photopea is an unsemantic canvas app: ordinary DOM/ARIA scraping sees almost nothing. Oasis SDL exposes its menus, toolbars, swatches, inputs, layer thumbnails, and canvas geometry as text.
 - This plugin's `oasis-photopea` skill covers New Document, Fill, shape/text tools, layer styles, and PNG export with SDL-first piloting plus Playwright fallback.
-- The official [Photopea study](https://www.oasiswww.com/spatial/photopea/) demonstrates **6-layer, 286-stroke pen-pressure painting** using native `Oasis.strokeBatch` and surgical grid crops. The Playwright bridge exposes six native `Oasis.*` methods; use the separate `oasis_native` tool (native 22-method CDP) for `stroke`/`strokeBatch`, `clickPoint`, and grid crops. See the [Alpine Twilight demo](#photopea-painting-demo) and the [prompt-driven Aurora Fjord demo](#prompt-driven-photopea-demo) below.
+- The official [Photopea study](https://www.oasiswww.com/spatial/photopea/) demonstrates **6-layer, 286-stroke pen-pressure painting** using native `Oasis.strokeBatch` and surgical grid crops. The Playwright bridge exposes six native `Oasis.*` methods; use the separate `oasis_native` tool (native 22-method CDP) for `stroke`/`strokeBatch`, `clickPoint`, and grid crops. See the [native painting demo](#native-photopea-painting), the [Alpine Twilight demo](#photopea-painting-demo), and the [prompt-driven Aurora Fjord demo](#prompt-driven-photopea-demo) below.
 
 ### Security and portability
 
@@ -361,7 +385,7 @@ npm test
 
 The suite runs unit tests plus real Oasis subprocess integration tests for SDL observation, compact spatial nodes, geometry-aware find filters, structured diff, revision policy, click/type/fill/select/drag/scroll, screenshots, visual diffing, Markdown-to-PDF, VMPrint PDF, Playwright assertions/file scripts, complete 22-method native `oasis_native` coverage (strokeBatch, grid capture, files, downloads, history, and all other `Oasis.*` methods), native lifecycle/policy checks, CDP, downloads, navigation/history, multi-session limits, timeout recovery, timeline PDFs, structured table extraction, print formats, request policy, redaction, path safety, naming/metadata, skill integrity, a local multi-step app workflow, a debug-instrumentation workflow, and profile persistence/isolation.
 
-The verification record also includes a scripted 13-layer Photopea painting demo and a prompt-driven 34-layer Aurora Fjord demo (not part of `npm test`, because they require the public Photopea site).
+The verification record also includes a scripted 13-layer Photopea painting demo, a prompt-driven 34-layer Aurora Fjord demo, and the native Oasis 583-stroke Photopea painting (not part of `npm test`, because they require the public Photopea site).
 
 ## Troubleshooting
 
@@ -391,11 +415,15 @@ The verification record also includes a scripted 13-layer Photopea painting demo
 - `docs/PLAYWRIGHT.md` — Playwright locator/assertion automation guide.
 - `docs/PHOTOPEA.md` — Photopea workflow and capability notes.
 - `docs/PHOTOPEA_PROMPT_DEMO.md` — prompt-driven Aurora Fjord process, metrics, and artifacts.
+- `docs/PHOTOPEA_NATIVE_PAINTING.md` — native Oasis Photopea painting process and artifacts.
 - `docs/PHOTOPEA_AURORA_FJORD_CRITIQUE.md` — first-render critique and iteration evidence.
 - `docs/OASIS_RESEARCH.md` — source-backed Oasis research and EnvoyHome comparison.
 - `docs/VERIFICATION.md` — automated and live verification record.
 - `examples/photopea-alpine-twilight.js` — the Photopea script used for the painting demo.
 - `examples/photopea-aurora-fjord.js` — agent-authored prompt-driven painting script.
 - `examples/photopea-prompt-brief.md` — natural-language brief for the prompt-driven demo.
+- `examples/photopea-native-prompt-brief.md` — native Oasis painting brief.
+- `examples/photopea-native-painting-report.md` — native painting methods, stroke tally, and verification.
 - `docs/assets/` — painting demo images.
 - `test/` — unit and integration tests.
+- `README.zh.md` — Simplified Chinese README.

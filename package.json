@@ -20,6 +20,7 @@
     "examples",
     "icon.svg",
     "README.md",
+    "README.zh.md",
     "docs"
   ],
   "scripts": {
