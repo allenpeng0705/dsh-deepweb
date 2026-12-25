@@ -74,11 +74,11 @@ For richer Playwright-style assertions, install your own assertion library and i
 
 ## Playwright Test runner
 
-This bundle exposes the Playwright API through a policy-controlled session; it does not bundle the `@playwright/test` runner or a standalone browser launcher. For a Playwright Test suite, use `@oasiswww/playwright` in your test harness and connect it to the engine. The plugin's `playwright` action is the DSH-native path for running Playwright automation directly.
+This bundle exposes the Playwright API through a policy-controlled session; it does not bundle the `@playwright/test` runner or a standalone browser launcher. For a Playwright Test suite, use the installed Playwright bridge package (pinned in `package.json`) in your test harness and connect it to the engine. The plugin's `playwright` action is the DSH-native path for running Playwright automation directly.
 
 ## Limits
 
-- The bridge exposes six native `Oasis.*` CDP methods: `Oasis.observeSpatialScene`, `Oasis.diffSpatialScene`, `Oasis.resolveSceneHandle`, `Oasis.back`, `Oasis.forward`, and `Oasis.listDownloads`. Standard Playwright page APIs and standard CDP domains are available.
+- The bridge exposes six native `DeepWeb.*` CDP methods: `DeepWeb.observeSpatialScene`, `DeepWeb.diffSpatialScene`, `DeepWeb.resolveSceneHandle`, `DeepWeb.back`, `DeepWeb.forward`, and `DeepWeb.listDownloads`. Standard Playwright page APIs and standard CDP domains are available.
 - Creating additional pages/contexts and changing download behavior through the escape hatch are blocked because they would bypass the request policy or workspace guard.
 - Timeouts stop waiting but do not forcibly cancel already-running page code. The plugin blocks subsequent page actions while a timed-out script is in flight; close the session if needed.
 - DeepWeb is pre-alpha; some sites and browser features are not Chrome-compatible.

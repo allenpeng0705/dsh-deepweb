@@ -25,14 +25,14 @@ Live checks after reinstalling the renamed bundle:
 - SDL `observe`/`find`/`diff`, compact nodes, geometry filters, revision policies, and fail-closed handle validation.
 - `click`, `type`, `fill`, `press`, `hover`, `select`, `drag`, `scroll`, `scroll_to`, `wait`, navigation, downloads, and multi-field editing.
 - Playwright locators, assertions, inline/file script bodies, `page.evaluate`, and standard CDP domains.
-- All 22 native `Oasis.*` CDP methods, including `strokeBatch`, `clickPoint`, gridded captures, file inputs, and download behavior.
+- All 22 native `DeepWeb.*` CDP methods, including `strokeBatch`, `clickPoint`, gridded captures, file inputs, and download behavior.
 - VMPrint vector PDF, PNG, SDL, SDL JSON, HTML, timeline decks, Markdown-to-PDF, and visual diff.
 - Request policy, private-network blocking, hostname policy, workspace path guards, secret redaction, session limits, timeout recovery, and blocked page creation/download redirection.
 - Persistent profiles, cookie isolation, structured extraction, web debugging, Photopea workflows, skill integrity, metadata, and bilingual README links.
 
 ## Environment
 
-- Browser dependency: `@oasiswww/browser@0.1.0-prealpha.15`
-- Playwright bridge: `@oasiswww/playwright@0.1.0-prealpha.13`
+- Browser engine: `0.1.0-prealpha.15` (pinned in `package.json`)
+- Playwright bridge: `0.1.0-prealpha.13` (pinned in `package.json`)
 - Node.js `>=22.12`; the plugin starts its child processes with `--experimental-vm-modules`, so the DSH Host needs no flags.
 - The old brand logo image files were removed from the repository.

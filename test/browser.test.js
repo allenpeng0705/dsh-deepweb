@@ -130,6 +130,10 @@ test('DeepWeb browser observes SDL, validates revisions, and drives page actions
   assert.equal(result.ok, true)
   assert.ok(result.result.frameTree)
 
+  result = await session.execute('cdp', { options: { method: 'DeepWeb.observeSpatialScene', params: { mode: 'viewport' } } })
+  assert.equal(result.ok, true)
+  assert.equal(result.method, 'DeepWeb.observeSpatialScene')
+
   result = await session.execute('close', {})
   assert.equal(result.ok, true)
 })

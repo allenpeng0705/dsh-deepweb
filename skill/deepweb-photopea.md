@@ -2,7 +2,7 @@
 
 Load `deepweb-browser` first. Use this skill for Photopea and similar Photoshop-class canvas/desktop web apps. It adapts DeepWeb's public Photopea skill to this plugin's action set.
 
-**Native-first:** use `deepweb_native` for pen `stroke`/`strokeBatch`, `clickPoint`, gridded captures, and other native `Oasis.*` capabilities. Use `deepweb_browser` for Playwright compatibility and the convenient SDL/Playwright workflow.
+**Native-first:** use `deepweb_native` for pen `stroke`/`strokeBatch`, `clickPoint`, gridded captures, and other native `DeepWeb.*` capabilities. Use `deepweb_browser` for Playwright compatibility and the convenient SDL/Playwright workflow.
 
 ## Launch
 
@@ -17,7 +17,7 @@ deepweb_native action=launch url=https://www.photopea.com sessionId=photopea-nat
 ```
 
 - Use a persistent `profileDir` so Photopea keeps its workspace/preferences (including `_ppp`) between sessions.
-- `downloadsDir` is where exports land. The Playwright bridge sets it at launch. `Oasis.setDownloadBehavior` is available only through `deepweb_native`, and its download path is workspace-guarded.
+- `downloadsDir` is where exports land. The Playwright bridge sets it at launch. `DeepWeb.setDownloadBehavior` is available only through `deepweb_native`, and its download path is workspace-guarded.
 - Default `allowPrivateNetwork:false` is correct for Photopea.
 - Photopea is large. Keep one `sessionId` open while working; close it when finished.
 - On the current public site, the first open may land on a marketing page showing **Start using Photopea**. Click that button once and wait for the editor. A persistent profile may skip this next time.
@@ -110,9 +110,9 @@ Click `Layer` → `Layer Style` → `Drop Shadow`, then click `OK`. Use clicks f
 
 ## Canvas painting
 
-This plugin's Playwright bridge exposes only six native `Oasis.*` CDP methods; `Oasis.stroke` and `Oasis.strokeBatch` are not available through the `deepweb_browser` actions. For simple mouse strokes, use `playwright` with `page.mouse.move/down/up`. For W3C pen-pressure painting, use the separate `deepweb_native` tool (native 22-method CDP); the installed SDK alone does not expose `strokeBatch`.
+This plugin's Playwright bridge exposes only six native `DeepWeb.*` CDP methods; `DeepWeb.stroke` and `DeepWeb.strokeBatch` are not available through the `deepweb_browser` actions. For simple mouse strokes, use `playwright` with `page.mouse.move/down/up`. For W3C pen-pressure painting, use the separate `deepweb_native` tool (native 22-method CDP); the installed SDK alone does not expose `strokeBatch`.
 
-`Oasis.captureViewportImage` with a `grid` overlay is also not exposed through the Playwright bridge; use `deepweb_native action=capture` for it, or `screenshot` handle crops and `fullDocument` views for visual QA.
+`DeepWeb.captureViewportImage` with a `grid` overlay is also not exposed through the Playwright bridge; use `deepweb_native action=capture` for it, or `screenshot` handle crops and `fullDocument` views for visual QA.
 
 ## Scripted painting demo
 
@@ -122,9 +122,9 @@ Photopea's `app` and `SolidColor` globals are not visible to `page.evaluate` in 
 https://www.photopea.com#{"script":"<URL-encoded script>"}
 ```
 
-`examples/photopea-alpine-twilight.js` builds a 13-layer Alpine Twilight scene (sky, stars, moon, mountains, lake, cabin, pines, snow). Open the encoded URL, wait for the editor, screenshot, then export through File → Export as → PNG → Save and `deepweb_browser action=downloads`. This is Photopea-scripted painting; use `deepweb_native` with `Oasis.strokeBatch` when W3C pen pressure is required.
+`examples/photopea-alpine-twilight.js` builds a 13-layer Alpine Twilight scene (sky, stars, moon, mountains, lake, cabin, pines, snow). Open the encoded URL, wait for the editor, screenshot, then export through File → Export as → PNG → Save and `deepweb_browser action=downloads`. This is Photopea-scripted painting; use `deepweb_native` with `DeepWeb.strokeBatch` when W3C pen pressure is required.
 
-For a complete native-only example, `docs/PHOTOPEA_NATIVE_PAINTING.md` records a 1024×768 painting made with 38 `Oasis.strokeBatch` calls and 583 strokes through Photopea's UI and native DeepWeb CDP—no URL script, no Playwright painting.
+For a complete native-only example, `docs/PHOTOPEA_NATIVE_PAINTING.md` records a 1024×768 painting made with 38 `DeepWeb.strokeBatch` calls and 583 strokes through Photopea's UI and native DeepWeb CDP—no URL script, no Playwright painting.
 
 ## Guardrails
 

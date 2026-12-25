@@ -5,7 +5,7 @@
  *   https://www.photopea.com#{"script":"<this file, URL-encoded>"}
  *
  * It uses Photopea's Photoshop-compatible scripting model (SolidColor,
- * artLayers, polygon selections, fills). It is not Oasis.strokeBatch pressure
+ * artLayers, polygon selections, fills). It is not DeepWeb.strokeBatch pressure
  * painting; that native DeepWeb API is not exposed by this plugin's Playwright
  * bridge.
  */

@@ -75,7 +75,7 @@ test('DeepWeb browser redacts secrets in live SDL, diffs, and snapshots', async 
   assert.equal(result.ok, true)
   assert.equal(result.totalMatches, 0)
 
-  result = await session.execute('playwright', { options: { code: "return await cdp.send('Oasis.observeSpatialScene', { mode: 'viewport', includeSnapshot: true })" } })
+  result = await session.execute('playwright', { options: { code: "return await cdp.send('DeepWeb.observeSpatialScene', { mode: 'viewport', includeSnapshot: true })" } })
   assert.equal(result.ok, true)
   assert.doesNotMatch(JSON.stringify(result.value), /initial-secret|token-value/)
   const escapedSnapshot = result.value.snapshot ?? result.value.result?.snapshot

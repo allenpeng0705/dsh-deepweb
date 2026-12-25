@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { access, readFile } from 'node:fs/promises'
+import { access, readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 
 const root = path.resolve(new URL('..', import.meta.url).pathname)
@@ -51,8 +51,8 @@ test('README language pair, native demo, and package entries stay linked without
   const chinese = await readFile(path.join(root, 'README.zh.md'), 'utf8')
   assert.match(english, /href="README\.zh\.md"/u)
   assert.match(chinese, /href="README\.md"/u)
-  assert.doesNotMatch(english, /Oasis(?!\.)|oasis\.jpg|oasiswww\.com/u)
-  assert.doesNotMatch(chinese, /Oasis(?!\.)|oasis\.jpg|oasiswww\.com/u)
+  assert.doesNotMatch(english, /oasis/iu)
+  assert.doesNotMatch(chinese, /oasis/iu)
   assert.match(english, /docs\/assets\/photopea-native-painting\.png/u)
   assert.match(chinese, /docs\/assets\/photopea-native-painting\.png/u)
   assert.doesNotMatch(english, /Scripted Photopea demo|photopea-alpine-twilight\.png|photopea-aurora-fjord\.png/u)
@@ -66,5 +66,12 @@ test('README language pair, native demo, and package entries stay linked without
   }
   for (const gone of ['oasis.jpg', 'docs/assets/oasis.jpg']) {
     await assert.rejects(access(path.join(root, gone)), `${gone} removed`)
+  }
+  for (const dir of ['docs', 'skill', 'examples']) {
+    for (const file of await readdir(path.join(root, dir))) {
+      if (!file.endsWith('.md') && !file.endsWith('.js')) continue
+      const content = await readFile(path.join(root, dir, file), 'utf8')
+      assert.doesNotMatch(content, /oasis/iu, `${dir}/${file} has no old branding`)
+    }
   }
 })

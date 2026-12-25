@@ -2,7 +2,7 @@
 
 This bundle includes a `deepweb-photopea` runtime skill for piloting Photopea and similar Photoshop-class web apps through DeepWeb SDL. It covers document creation, layers, fills, shapes, text, layer styles, and PNG export for this plugin's action surface.
 
-**Native-first:** use `deepweb_native` for pen `stroke`/`strokeBatch`, `clickPoint`, gridded captures, and other native `Oasis.*` capabilities. `deepweb_browser` remains the Playwright compatibility path and the convenient SDL/Playwright workflow.
+**Native-first:** use `deepweb_native` for pen `stroke`/`strokeBatch`, `clickPoint`, gridded captures, and other native `DeepWeb.*` capabilities. `deepweb_browser` remains the Playwright compatibility path and the convenient SDL/Playwright workflow.
 
 ## Why a dedicated skill?
 
@@ -38,7 +38,7 @@ The public site may first show a marketing page; click **Start using Photopea** 
 
 ![Aurora over the Fjord — native DeepWeb painting](assets/photopea-native-painting.png)
 
-This is the **native DeepWeb painting** proof: a blank 1024×768 Photopea document painted through `deepweb_native` only, with no Photopea URL script, no `page.evaluate`, no Playwright painting, and no imported image. The final image used **38 `Oasis.strokeBatch` calls, 583 strokes, 8,092 pointer samples, 32 colors, and 5 layers**.
+This is the **native DeepWeb painting** proof: a blank 1024×768 Photopea document painted through `deepweb_native` only, with no Photopea URL script, no `page.evaluate`, no Playwright painting, and no imported image. The final image used **38 `DeepWeb.strokeBatch` calls, 583 strokes, 8,092 pointer samples, 32 colors, and 5 layers**.
 
 The full process and artifacts are in [PHOTOPEA_NATIVE_PAINTING.md](PHOTOPEA_NATIVE_PAINTING.md), with the detailed stroke report in [examples/photopea-native-painting-report.md](../examples/photopea-native-painting-report.md).
 
@@ -60,7 +60,7 @@ node -e "const fs=require('fs');const script=fs.readFileSync('examples/photopea-
 
 Open that URL with `deepweb_browser action=open`, wait for the editor, then use **File → Export as → PNG → Save** and `deepweb_browser action=downloads`. The 11KB hash URL can be served via a local redirect with `allowPrivateNetwork:true` if a tool argument limit is tight.
 
-This is **scripted painting**, not native pen-pressure painting. For the native path, see the [native painting report](PHOTOPEA_NATIVE_PAINTING.md) and the 583-stroke `Oasis.strokeBatch` example; the Playwright bridge does not expose that method, but the separate `deepweb_native` tool does.
+This is **scripted painting**, not native pen-pressure painting. For the native path, see the [native painting report](PHOTOPEA_NATIVE_PAINTING.md) and the 583-stroke `DeepWeb.strokeBatch` example; the Playwright bridge does not expose that method, but the separate `deepweb_native` tool does.
 
 ## Prompt-driven demo: Aurora over DeepWeb Fjord
 
@@ -68,7 +68,7 @@ This is **scripted painting**, not native pen-pressure painting. For the native 
 
 ![Aurora over DeepWeb Fjord](assets/photopea-aurora-fjord.png)
 
-A fresh DSH subagent was given the natural-language [painting brief](../examples/photopea-prompt-brief.md), authored a new 35KB Photopea script, rendered it through DeepWeb, measured the result, made a revision, and exported a 34-layer, 1280×800 painting. It is a prompt-driven planning/code-generation workflow, not a diffusion model, and not native `Oasis.strokeBatch` pen painting.
+A fresh DSH subagent was given the natural-language [painting brief](../examples/photopea-prompt-brief.md), authored a new 35KB Photopea script, rendered it through DeepWeb, measured the result, made a revision, and exported a 34-layer, 1280×800 painting. It is a prompt-driven planning/code-generation workflow, not a diffusion model, and not native `DeepWeb.strokeBatch` pen painting.
 
 DeepWeb loaded/rendered Photopea, exposed the UI via SDL, captured screenshots, and handled the export/download flow; **Photopea's own script engine executed the painting script**. DeepWeb did not draw the shapes itself in this demo.
 
@@ -110,16 +110,16 @@ deepweb_browser action=downloads
 | --- | --- |
 | SDL observation/find/diff | `observe`, `find`, `diff` |
 | Click/type/fill/select/press/scroll/drag | `click`, `type`, `fill`, `select`, `press`, `scroll_to`, `drag` |
-| Point clicks on canvas | Use `deepweb_native` `Oasis.clickPoint`, or `playwright` `page.mouse.click(x, y)` |
+| Point clicks on canvas | Use `deepweb_native` `DeepWeb.clickPoint`, or `playwright` `page.mouse.click(x, y)` |
 | Canvas text insertion | Use `playwright` with `page.keyboard.insertText(...)` |
 | Playwright locators/assertions | `playwright` action with `assert` |
 | PNG/PDF/print | `screenshot`, `pdf`, `deepweb_print` |
-| Downloads | `downloadsDir` at launch + `downloads` action (or raw `cdp` `Oasis.listDownloads`) |
+| Downloads | `downloadsDir` at launch + `downloads` action (or raw `cdp` `DeepWeb.listDownloads`) |
 | W3C pen-pressure strokes | Not exposed through the Playwright bridge; use `deepweb_native` (native 22-method CDP) |
 | Gridded canvas crops | `deepweb_native action=capture` with `grid`; or `screenshot` handle crops |
-| `Oasis.setDownloadBehavior` | `deepweb_native` `Oasis.setDownloadBehavior` (workspace path); Playwright bridge blocks it |
+| `DeepWeb.setDownloadBehavior` | `deepweb_native` `DeepWeb.setDownloadBehavior` (workspace path); Playwright bridge blocks it |
 
-The official skill's `Oasis.clickPoint`, `Oasis.fillForm`, `Oasis.selectOption`, `Oasis.stroke`, `Oasis.strokeBatch`, and `Oasis.captureViewportImage` are native DeepWeb 22-method CDP APIs. The Playwright bridge exposes six native `Oasis.*` methods and implements the everyday actions through its own fail-closed handlers; use `deepweb_native` for the remaining native methods.
+The official skill's `DeepWeb.clickPoint`, `DeepWeb.fillForm`, `DeepWeb.selectOption`, `DeepWeb.stroke`, `DeepWeb.strokeBatch`, and `DeepWeb.captureViewportImage` are native DeepWeb 22-method CDP APIs. The Playwright bridge exposes six native `DeepWeb.*` methods and implements the everyday actions through its own fail-closed handlers; use `deepweb_native` for the remaining native methods.
 
 ## Known DeepWeb pre-alpha traps
 

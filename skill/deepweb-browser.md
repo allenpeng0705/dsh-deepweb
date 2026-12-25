@@ -2,7 +2,7 @@
 
 Use this skill before calling `deepweb_browser`, `deepweb_print`, or `deepweb_native`. DeepWeb is a pre-alpha JavaScript browser engine that runs inside Node.js without Chromium. The plugin exposes its Spatial Description Language (SDL), revision-bound handles, VMPrint vector PDF, DeepWeb PNG output, its Playwright bridge, and the native 22-method DeepWeb CDP surface.
 
-**Native-first rule:** when a capability exists in the native `Oasis.*` surface, use `deepweb_native`. Keep `deepweb_browser` for Playwright compatibility—locators, `page.evaluate`, existing Playwright scripts, and standard DOM/runtime automation. The two sessions are separate; do not mix handles or revisions.
+**Native-first rule:** when a capability exists in the native `DeepWeb.*` surface, use `deepweb_native`. Keep `deepweb_browser` for Playwright compatibility—locators, `page.evaluate`, existing Playwright scripts, and standard DOM/runtime automation. The two sessions are separate; do not mix handles or revisions.
 
 For task-specific playbooks, load one of these after this skill:
 
@@ -25,7 +25,7 @@ For task-specific playbooks, load one of these after this skill:
 3. Act with the latest `revision`: `click`, `type`, `fill`, `press`, `hover`, `select`, `drag`, `scroll_to`, or `scroll`.
 4. Reuse the revision returned by the action, or call `observe` / `find` / `diff` again. If DeepWeb reports a stale revision, not-visible target, or occlusion, re-observe and retry with the new handle and revision. Never guess a new revision.
 
-The plugin validates every handle with `Oasis.resolveSceneHandle` before acting. It refuses stale, offscreen, or occluded targets. The page can still change between validation and the action; when a navigation or async update is possible, observe again before the next action. The default `revisionPolicy` is `strict`; an opt-in `recent` policy accepts an older revision only when the same source element is resolved with unchanged kind/name/text and geometry on the same page generation.
+The plugin validates every handle with `DeepWeb.resolveSceneHandle` before acting. It refuses stale, offscreen, or occluded targets. The page can still change between validation and the action; when a navigation or async update is possible, observe again before the next action. The default `revisionPolicy` is `strict`; an opt-in `recent` policy accepts an older revision only when the same source element is resolved with unchanged kind/name/text and geometry on the same page generation.
 
 Handles are revision-bound, and `@eN` numbers can be reassigned when the scene changes. Do not reuse a handle from an older observation with a new revision. Re-observe, or use handles shown in the action's diff/sketch.
 
@@ -50,7 +50,7 @@ Handles are revision-bound, and `@eN` numbers can be reassigned when the scene c
 - `wait`: `options.ms`, `options.selector`, or `options.script` with optional `options.timeoutMs`.
 - `back`, `forward`, `reload`.
 - `playwright`: `options.code` is the body of an async function with `page`, `context`, `browser`, `cdp`, `session`, `helpers`, and `assert` in scope. Use `options.file` instead of `options.code` to run the same body from a workspace file. Use `return` to return a JSON-safe value. Example: `assert.equal(await page.title(), 'Example Domain'); return 'ok'`. This runs with Host permissions; only use it for browser automation.
-- `cdp`: `options.method` and `options.params` sends a CDP command. Supported DeepWeb methods in the published Playwright bridge are `Oasis.observeSpatialScene`, `Oasis.diffSpatialScene`, `Oasis.resolveSceneHandle`, `Oasis.back`, `Oasis.forward`, and `Oasis.listDownloads`; standard `Page.*`, `Input.*`, `Network.*`, `Fetch.*`, `Runtime.*`, `DOM.*`, `Emulation.*` are available through the bridge. The plugin's own actions cover click/type/fill/etc. because the bridge does not expose those DeepWeb CDP methods.
+- `cdp`: `options.method` and `options.params` sends a CDP command. Supported DeepWeb methods in the published Playwright bridge are `DeepWeb.observeSpatialScene`, `DeepWeb.diffSpatialScene`, `DeepWeb.resolveSceneHandle`, `DeepWeb.back`, `DeepWeb.forward`, and `DeepWeb.listDownloads`; standard `Page.*`, `Input.*`, `Network.*`, `Fetch.*`, `Runtime.*`, `DOM.*`, `Emulation.*` are available through the bridge. The plugin's own actions cover click/type/fill/etc. because the bridge does not expose those DeepWeb CDP methods.
 - `downloads`: copies completed DeepWeb downloads into the session `downloadsDir` and returns their workspace paths/sizes. Use this after a click or Playwright action that exports a file.
 - `status`, `close`.
 
@@ -74,9 +74,9 @@ return 'assertions passed'
 
 Reusable Playwright bodies can live in the workspace and run with `options.file`, for example `deepweb_browser action=playwright options={file:"tests/login.playwright.js"}`. A file is an async function body, not a standalone module; use `await import(...)` inside it for additional Node modules.
 
-For an DeepWeb CDP call, use `cdp.send(...)` inside that snippet or the `cdp` action. For example, after an `observe`, `return await cdp.send('Oasis.observeSpatialScene', { mode: 'viewport', includeSnapshot: true })` returns structured `cssRect` and `viewportRect` geometry. Use Playwright locators when a selector is stable; use SDL handles and revisions when layout can shift or when you need visual truth (overlays, unnamed controls, styled swatches).
+For an DeepWeb CDP call, use `cdp.send(...)` inside that snippet or the `cdp` action. For example, after an `observe`, `return await cdp.send('DeepWeb.observeSpatialScene', { mode: 'viewport', includeSnapshot: true })` returns structured `cssRect` and `viewportRect` geometry. Use Playwright locators when a selector is stable; use SDL handles and revisions when layout can shift or when you need visual truth (overlays, unnamed controls, styled swatches).
 
-For advanced DeepWeb CDP actions not exposed by the Playwright bridge (for example `Oasis.clickPoint`, `Oasis.hoverHandle`, `Oasis.selectOption`, `Oasis.drag`, `Oasis.stroke`, `Oasis.strokeBatch`, `Oasis.captureViewportImage`), the published bridge reports `wasn't found`. Use the separate `deepweb_native` tool (load `deepweb-native`) for the native 22-method CDP surface.
+For advanced DeepWeb CDP actions not exposed by the Playwright bridge (for example `DeepWeb.clickPoint`, `DeepWeb.hoverHandle`, `DeepWeb.selectOption`, `DeepWeb.drag`, `DeepWeb.stroke`, `DeepWeb.strokeBatch`, `DeepWeb.captureViewportImage`), the published bridge reports `wasn't found`. Use the separate `deepweb_native` tool (load `deepweb-native`) for the native 22-method CDP surface.
 
 ## VMPrint / one-shot printing
 
@@ -89,5 +89,5 @@ For advanced DeepWeb CDP actions not exposed by the Playwright bridge (for examp
 - DeepWeb denies private-network egress by default. Pass `options.allowPrivateNetwork: true` only for a trusted local target. The plugin's default `allowOutsideWorkspace: false` keeps uploads and outputs inside the session workspace unless configured otherwise.
 - The request policy rejects credential-bearing URLs, non-web protocols, and hostnames configured in `blockedHostnames` (including subdomains) before bytes are sent.
 - DeepWeb is pre-alpha. WPT/CSS/JS coverage is partial, media codecs/WebGL/WebRTC/DRM/extensions are absent or limited, and some sites block non-Chrome user agents. The vendored license is a proprietary pre-alpha evaluation license; review it before redistribution or production use.
-- The Playwright bridge in `@oasiswww/playwright@0.1.0-prealpha.13` exposes only six native `Oasis.*` CDP methods, not all 22 listed on the website. The plugin's own handle actions and the native SDK `deepweb_print` worker fill the everyday gaps.
+- The installed Playwright bridge (version pinned in `package.json`) exposes only six native `DeepWeb.*` CDP methods, not all 22 available through `deepweb_native`. The plugin's own handle actions and the native SDK `deepweb_print` worker fill the everyday gaps.
 - Node.js 22.12+ is required by the bundled engine. The plugin starts its own child process with the vm-modules flag, so DSH itself does not need to be restarted with experimental flags.

@@ -41,7 +41,7 @@ The final layer stack includes:
 | Copy the exported download into the workspace | Plugin `deepweb_browser action=downloads` |
 | Draw the sky, stars, moon, mountains, lake, observatory, pines | **Photopea's script engine**, driven by the agent-authored script |
 
-The browser engine and automation substrate is DeepWeb; it did **not** directly synthesize the brushwork or shapes. For the different mode where native `Oasis.strokeBatch` dispatches pen-pressure strokes directly, see the [native painting report](PHOTOPEA_NATIVE_PAINTING.md). The Playwright bridge does not expose `strokeBatch`; the separate `deepweb_native` tool does.
+The browser engine and automation substrate is DeepWeb; it did **not** directly synthesize the brushwork or shapes. For the different mode where native `DeepWeb.strokeBatch` dispatches pen-pressure strokes directly, see the [native painting report](PHOTOPEA_NATIVE_PAINTING.md). The Playwright bridge does not expose `strokeBatch`; the separate `deepweb_native` tool does.
 
 ## The iteration
 
@@ -85,6 +85,6 @@ For a long script URL, the agent used a temporary localhost page that redirects 
 
 - This is **prompt-driven planning and code generation**, not a diffusion/image-generation model. The image is produced by Photopea from the agent-authored deterministic script.
 - The agent used **programmatic visual checks** (pixel luminance, palette fractions, layer counts, SDL) rather than a vision model. The final image still deserves a human visual review.
-- This is **Photopea scripting**, not native `Oasis.strokeBatch` pen-pressure painting. See the [native painting report](PHOTOPEA_NATIVE_PAINTING.md) for the pen workflow; the Playwright bridge does not expose `strokeBatch`, while the separate `deepweb_native` tool does.
+- This is **Photopea scripting**, not native `DeepWeb.strokeBatch` pen-pressure painting. See the [native painting report](PHOTOPEA_NATIVE_PAINTING.md) for the pen workflow; the Playwright bridge does not expose `strokeBatch`, while the separate `deepweb_native` tool does.
 - The editor screenshot is the 1280×800 viewport after `fitTheArea()`; Photopea fits height here, so the screenshot clips the artboard sides. The exported PNG is the full 1280×800 artwork.
 - Photopea's `app` and `SolidColor` globals are not visible to `page.evaluate` in the main page; the URL script API is the working script path.

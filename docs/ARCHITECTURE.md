@@ -7,7 +7,7 @@
 | Surface | What it provides |
 | --- | --- |
 | `deepweb_browser` | Per-agent, per-session page control: SDL `observe`/`find`/`diff`, revision-locked actions, screenshots, PDF, evaluation, Playwright scripts, and standard CDP. |
-| `deepweb_native` | A separate native CDP session with the complete 22-method `Oasis.*` surface: stroke/strokeBatch, clickPoint, gridded capture, native find/diff/fill, file inputs, and downloads. |
+| `deepweb_native` | A separate native CDP session with the complete 22-method `DeepWeb.*` surface: stroke/strokeBatch, clickPoint, gridded capture, native find/diff/fill, file inputs, and downloads. |
 | `deepweb_print` | One-shot capture of a URL or HTML as vector PDF, PNG, SDL, SDL JSON, or settled HTML. |
 | `deepweb_visual_diff` | Pixel comparison of two workspace PNGs with changed pixels, bounds, and an optional diff image. |
 | `deepweb_markdown_pdf` | Safe Markdown → print-friendly HTML → vector PDF. |
@@ -21,7 +21,7 @@ Handles are revision-bound. The default `revisionPolicy: "strict"` requires the 
 
 SDL `[x,y wxh]` values are normalized to 0–100. They are for reasoning about layout, not for synthetic click coordinates. Use interactive actions with `@eN` handles; use `cssRect`/`viewportRect` from `find` for exact pixels.
 
-The Playwright compatibility bridge exposes six native `Oasis.*` CDP methods: `Oasis.observeSpatialScene`, `Oasis.diffSpatialScene`, `Oasis.resolveSceneHandle`, `Oasis.back`, `Oasis.forward`, and `Oasis.listDownloads`. The plugin implements `find` over structured snapshot nodes and performs handle actions through the resolved DOM target. For the remaining native methods, use `deepweb_native`.
+The Playwright compatibility bridge exposes six native `DeepWeb.*` CDP methods: `DeepWeb.observeSpatialScene`, `DeepWeb.diffSpatialScene`, `DeepWeb.resolveSceneHandle`, `DeepWeb.back`, `DeepWeb.forward`, and `DeepWeb.listDownloads`. The plugin implements `find` over structured snapshot nodes and performs handle actions through the resolved DOM target. For the remaining native methods, use `deepweb_native`.
 
 ## Session and process model
 
@@ -40,7 +40,7 @@ The DSH Host does not need experimental Node flags. The plugin starts its child 
 - **Workspace guard:** upload and output paths must stay inside the session workspace; symlink escapes are rejected.
 - **Redaction:** password- and OTP-like values are removed from SDL, snapshots, diffs, and structured results through best-effort structural redaction. Do not deliberately echo secrets through `eval`, `html`, or Playwright.
 - **Escape hatches:** `playwright` and `eval` run with Host permissions. Timeouts stop waiting but do not recall an in-flight script; while one is pending, later page actions are blocked. Creating pages/contexts and redirecting downloads is refused so those paths cannot bypass policy or path guards.
-- **Native validation:** `deepweb_native action=call` accepts only `Oasis.*` methods. File inputs, download destinations, and capture paths are workspace-guarded and parameter shapes are validated.
+- **Native validation:** `deepweb_native action=call` accepts only `DeepWeb.*` methods. File inputs, download destinations, and capture paths are workspace-guarded and parameter shapes are validated.
 
 ## Output
 
@@ -59,7 +59,7 @@ VMPrint turns live pages, HTML, or Markdown into vector PDF and PNG output insid
 - `index.js` — DSH Host plugin entry, tool definitions, session managers, skill registration.
 - `bridge-child.mjs` — launches the engine session with request policy and attaches the Playwright CDP bridge.
 - `lib/browser.js` — Playwright/CDP session, SDL access, handle validation, actions, screenshots, and PDF.
-- `lib/native-deepweb.js` — native CDP session and the 22-method `Oasis.*` surface.
+- `lib/native-deepweb.js` — native CDP session and the 22-method `DeepWeb.*` surface.
 - `lib/request-policy.js` — shared URL policy for the bridge and print worker.
 - `lib/print.js` + `print-worker.mjs` — one-shot native SDK capture.
 - `lib/visual-diff.js` — PNG pixel comparison.

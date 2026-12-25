@@ -61,7 +61,7 @@ For Playwright-style `expect`, install your own assertion library and load it in
 - The plugin exposes the Playwright API in a policy-controlled DeepWeb session; it does not bundle the `@playwright/test` runner.
 - Creating new pages/contexts and changing download behavior through the escape hatch are blocked.
 - Timeouts stop waiting but do not forcibly cancel already-running page code. A timed-out script blocks later page actions until it settles; close the session if needed.
-- The Playwright bridge exposes six native `Oasis.*` CDP methods. Standard Playwright APIs and CDP domains are available.
+- The Playwright bridge exposes six native `DeepWeb.*` CDP methods. Standard Playwright APIs and CDP domains are available.
 - DeepWeb is pre-alpha; some sites/features are not Chrome-compatible.
 
 See `docs/PLAYWRIGHT.md` for the full guide.

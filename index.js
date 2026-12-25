@@ -4,6 +4,7 @@ import path from 'node:path'
 import z from '@deepseek-ai/schemastery'
 import { BridgeBrowserSession } from './lib/browser.js'
 import { markdownToHtml } from './lib/markdown.js'
+import { isNativeMethod, normalizeNativeMethod } from './lib/native-methods.js'
 import { NativeDeepWebSession } from './lib/native-deepweb.js'
 import { runPrint } from './lib/print.js'
 import { isSensitiveSceneNode, redactDeepWebResult } from './lib/redact.js'
@@ -837,7 +838,7 @@ function markdownPdfTool(ctx, config) {
 
 async function prepareNativeCallParams(method, params, cwd, config) {
   if (method === 'Oasis.setInputFiles') {
-    if (!Array.isArray(params.files)) throw new Error('Oasis.setInputFiles requires params.files to be an array')
+    if (!Array.isArray(params.files)) throw new Error('setInputFiles requires params.files to be an array')
     const files = []
     for (let index = 0; index < params.files.length; index += 1) {
       files.push(await resolveWorkspacePath(params.files[index], cwd, {
@@ -850,7 +851,7 @@ async function prepareNativeCallParams(method, params, cwd, config) {
   }
   if (method === 'Oasis.setDownloadBehavior' && params.behavior === 'allow') {
     if (typeof params.downloadPath !== 'string' || params.downloadPath.trim().length === 0) {
-      throw new Error('Oasis.setDownloadBehavior behavior "allow" requires a downloadPath')
+      throw new Error('setDownloadBehavior behavior "allow" requires a downloadPath')
     }
     const downloadPath = await resolveWorkspaceDirectory(params.downloadPath, cwd, {
       allowOutside: config.allowOutsideWorkspace,
@@ -881,7 +882,7 @@ function nativeTool(manager, config) {
   const ctx = ctxFrom(manager)
   return {
     name: 'deepweb_native',
-    description: 'Preferred path for DeepWeb-native capabilities: full 22-method native DeepWeb CDP, separate from the Playwright compatibility bridge. Use for Oasis.stroke/strokeBatch pen painting, clickPoint, captureViewportImage with grid, setInputFiles, setDownloadBehavior, native find/diff/fill, and other native spatial methods. Call Oasis.* methods through action "call"; standard CDP domains stay on deepweb_browser action "cdp". Native file/download paths are workspace-guarded.',
+    description: 'Preferred path for DeepWeb-native capabilities: full 22-method native DeepWeb CDP, separate from the Playwright compatibility bridge. Use for stroke/strokeBatch pen painting, clickPoint, captureViewportImage with grid, setInputFiles, setDownloadBehavior, native find/diff/fill, and other native spatial methods. Call native methods through action "call" using DeepWeb.* or bare method names; standard CDP domains stay on deepweb_browser action "cdp". Native file/download paths are workspace-guarded.',
     parameters: {
       type: 'object',
       properties: {
@@ -889,7 +890,7 @@ function nativeTool(manager, config) {
         sessionId: { type: 'string', description: 'Native session name, 1-40 characters. Default "default".' },
         url: { type: 'string', description: 'URL for launch/open. Required for a new native session.' },
         path: { type: 'string', description: 'Output path for action capture inside the session workspace.' },
-        method: { type: 'string', description: 'CDP method for action call, e.g. Oasis.strokeBatch, Oasis.clickPoint, Oasis.findInScene, Oasis.listDownloads.' },
+        method: { type: 'string', description: 'Native CDP method for action call, e.g. DeepWeb.strokeBatch or strokeBatch. The DeepWeb.* alias and bare method names are both accepted.' },
         params: { type: 'object', additionalProperties: true, description: 'Parameters for observe/find/capture/call.' },
         options: { type: 'object', additionalProperties: true, description: 'Launch options for launch/open: viewport{width,height}, headless, colorScheme, allowPrivateNetwork, profileDir, downloadsDir, cookiesFile, userAgent, proxy, strict.' },
       },
@@ -976,7 +977,7 @@ function nativeTool(manager, config) {
         }
         if (action === 'capture') {
           const result = await session.send('Oasis.captureViewportImage', params)
-          if (typeof result?.data !== 'string' || result.data.length === 0) throw new Error('Oasis.captureViewportImage returned no image data')
+          if (typeof result?.data !== 'string' || result.data.length === 0) throw new Error('captureViewportImage returned no image data')
           const bytes = Buffer.from(result?.data ?? '', 'base64')
           let outputPath
           if (args.path !== undefined) {
@@ -996,13 +997,14 @@ function nativeTool(manager, config) {
         }
         if (action === 'call') {
           if (typeof args.method !== 'string' || args.method.trim().length === 0) throw new Error('call requires a non-empty method')
-          if (!args.method.startsWith('Oasis.')) throw new Error('action "call" accepts Oasis.* methods only; use deepweb_browser action="cdp" for standard CDP domains')
-          const callParams = await prepareNativeCallParams(args.method, params, cwd, config)
-          const raw = await session.send(args.method, callParams)
-          const result = args.method === 'Oasis.findInScene'
+          const method = normalizeNativeMethod(args.method)
+          if (!isNativeMethod(method)) throw new Error('action "call" accepts native DeepWeb methods only; use deepweb_browser action="cdp" for standard CDP domains')
+          const callParams = await prepareNativeCallParams(method, params, cwd, config)
+          const raw = await session.send(method, callParams)
+          const result = method === 'Oasis.findInScene'
             ? redactNativeFindResult(redactDeepWebResult(raw))
             : redactDeepWebResult(raw)
-          if (args.method === 'Oasis.captureViewportImage' && result && typeof result === 'object' && 'data' in result) {
+          if (method === 'Oasis.captureViewportImage' && result && typeof result === 'object' && 'data' in result) {
             const meta = { ...result, note: 'Base64 image data omitted; use action "capture" with a path.' }
             delete meta.data
             return finish({ ok: true, text: truncateText(`Native DeepWeb ${args.method} returned image metadata:\n${JSON.stringify(meta, null, 2)}`, config.maxOutputChars), result: safeJsonValue(meta, config.maxOutputChars) })

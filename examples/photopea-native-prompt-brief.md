@@ -17,12 +17,12 @@ A cold Arctic fjord at night.
 
 ## Method
 
-Use the installed `deepweb_native` tool to load Photopea and operate its UI through native `Oasis.*` methods:
+Use the installed `deepweb_native` tool to load Photopea and operate its UI through native `DeepWeb.*` methods:
 
-- `Oasis.clickHandle`, `Oasis.typeIntoHandle`, `Oasis.fillForm`, `Oasis.pressKey`
-- `Oasis.stroke` / `Oasis.strokeBatch` for the actual brush marks
-- `Oasis.captureViewportImage` with a grid for placement feedback
-- native export through Photopea's UI and `Oasis.listDownloads`
+- `DeepWeb.clickHandle`, `DeepWeb.typeIntoHandle`, `DeepWeb.fillForm`, `DeepWeb.pressKey`
+- `DeepWeb.stroke` / `DeepWeb.strokeBatch` for the actual brush marks
+- `DeepWeb.captureViewportImage` with a grid for placement feedback
+- native export through Photopea's UI and `DeepWeb.listDownloads`
 
 Do **not** pass a Photopea URL script or use `page.evaluate`/Playwright for painting. The point is to prove that DeepWeb native CDP can drive the canvas.
 

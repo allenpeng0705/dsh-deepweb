@@ -2,9 +2,9 @@
 
 ![Aurora over the Fjord — native DeepWeb painting](assets/photopea-native-painting.png)
 
-This is the **native DeepWeb painting** proof. A DSH subagent acted as the painter: it used the installed `deepweb_native` tool to control DeepWeb, and DeepWeb loaded Photopea, read its UI through SDL, clicked/typed/filled controls, and dispatched pen pointer events with `Oasis.strokeBatch`. The artwork was produced from a blank Photopea document using only `deepweb_native` and native `Oasis.*` CDP calls—no Photopea URL script, no `page.evaluate`, no Playwright painting, and no imported image.
+This is the **native DeepWeb painting** proof. A DSH subagent acted as the painter: it used the installed `deepweb_native` tool to control DeepWeb, and DeepWeb loaded Photopea, read its UI through SDL, clicked/typed/filled controls, and dispatched pen pointer events with `DeepWeb.strokeBatch`. The artwork was produced from a blank Photopea document using only `deepweb_native` and native `DeepWeb.*` CDP calls—no Photopea URL script, no `page.evaluate`, no Playwright painting, and no imported image.
 
-The actual paint is brush output from **`Oasis.strokeBatch`**: 38 batches, 583 strokes, 8,092 pointer samples, 32 foreground colors, and 5 layers.
+The actual paint is brush output from **`DeepWeb.strokeBatch`**: 38 batches, 583 strokes, 8,092 pointer samples, 32 foreground colors, and 5 layers.
 
 ## What is in the painting
 
@@ -23,9 +23,9 @@ Final pixel statistics: 1024×768 RGB, 52,882 unique colors, mean luminance 49.0
 
 `deepweb_native` actions: `launch`, `observe`, `find`, `capture`, `call`, `close`.
 
-Native `Oasis.*` methods used: `Oasis.observeSpatialScene`, `Oasis.findInScene`, `Oasis.captureViewportImage`, `Oasis.clickPoint`, `Oasis.clickHandle`, `Oasis.typeIntoHandle`, `Oasis.fillForm`, `Oasis.pressKey`, `Oasis.strokeBatch`, `Oasis.listDownloads`.
+Native `DeepWeb.*` methods used: `DeepWeb.observeSpatialScene`, `DeepWeb.findInScene`, `DeepWeb.captureViewportImage`, `DeepWeb.clickPoint`, `DeepWeb.clickHandle`, `DeepWeb.typeIntoHandle`, `DeepWeb.fillForm`, `DeepWeb.pressKey`, `DeepWeb.strokeBatch`, `DeepWeb.listDownloads`.
 
-The session was `photopea-native-paint`, viewport 1600×1000. The document was created with File → New… and native `Oasis.fillForm`, then five layers were created through the Layers panel. Brush size/hardness, stylus pressure, foreground colors, and opacity were all changed through native UI controls. The final PNG was exported with Photopea's File → Export as → PNG → Save flow and collected with `Oasis.listDownloads`.
+The session was `photopea-native-paint`, viewport 1600×1000. The document was created with File → New… and native `DeepWeb.fillForm`, then five layers were created through the Layers panel. Brush size/hardness, stylus pressure, foreground colors, and opacity were all changed through native UI controls. The final PNG was exported with Photopea's File → Export as → PNG → Save flow and collected with `DeepWeb.listDownloads`.
 
 ## Artifacts
 
