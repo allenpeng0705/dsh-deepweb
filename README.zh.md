@@ -1,16 +1,16 @@
 <p align="center">
-  <a href="https://www.oasiswww.com/"><img src="docs/assets/oasis-logo.webp" alt="Oasis" height="56"></a>
+  <a href="https://www.oasiswww.com/"><img src="docs/assets/oasis-logo.webp" alt="Oasis" height="96" width="96"></a>
   <span>&nbsp;&nbsp;×&nbsp;&nbsp;</span>
-  <a href="https://www.deepseek.com/"><img src="docs/assets/deepseek-logo.svg" alt="DeepSeek" height="28"></a>
+  <a href="https://www.deepseek.com/"><img src="docs/assets/deepseek-logo.svg" alt="DeepSeek" height="34"></a>
 </p>
 
 <p align="center"><sub>Oasis 浏览器引擎 × DeepSeek Harness</sub></p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.zh.md">中文</a></p>
+<p align="center">语言：<a href="README.md">English</a> · <strong>简体中文</strong></p>
 
 # 面向 DeepSeek Harness 的 Oasis 浏览器
 
-`@deepseek-ai/dsh-oasis-browser` 是一个仅限 Host 端的 DeepSeek Harness 捆绑包，它将 Oasis（`@oasiswww/browser`）作为浏览器工具加入其中。它无需 Chromium 即可提供有状态浏览器、SDL 观察、受修订号锁定的页面操作、VMPrint 输出和 Playwright 兼容性。
+`@deepseek-ai/dsh-oasis-browser` 将 **Oasis JavaScript 浏览器引擎**引入 DeepSeek Harness。Oasis 不是 Chromium 的包装层：它在 Node.js 中渲染，并把稳定后的页面暴露为文本优先的空间场景（**SDL**）、原生 22 方法 CDP 控制以及 **VMPrint** 矢量输出。DSH 由此获得节省 token 的页面理解、精确到笔尖的操作，以及进程内打印发布——Playwright 仅作为兼容层保留。
 
 Oasis 官方：[oasiswww.com](https://www.oasiswww.com/) · [开始使用](https://www.oasiswww.com/start/) · [Photopea 研究](https://www.oasiswww.com/spatial/photopea/) · [Print Studio](https://www.oasiswww.com/print/) · [Playwright 指南](https://www.oasiswww.com/library/#playwright) · [空间协议](https://www.oasiswww.com/spatial/protocol/)
 
@@ -22,7 +22,13 @@ Oasis 官方：[oasiswww.com](https://www.oasiswww.com/) · [开始使用](https
 
 ![峡湾上空的极光——Oasis 原生绘画](docs/assets/photopea-native-painting.png)
 
-这是 **Oasis 原生绘画**的验证作品。一个空白的 Photopea 文档完全通过 `oasis_native` 和原生 `Oasis.*` CDP 调用绘制而成——没有使用 Photopea URL 脚本，没有使用 `page.evaluate`，没有使用 Playwright 绘画，也没有导入任何图像。
+**是谁画的？** DSH 子智能体担任画师。它使用 `oasis_native` 工具控制 Oasis；Oasis 加载 Photopea，通过 SDL 读取 UI，点击/输入/填写控件，并用 `Oasis.strokeBatch` 发送钢笔指针事件。Photopea 将这些笔触渲染到画布上。
+
+```text
+DSH 子智能体 → oasis_native → 原生 Oasis CDP → Photopea UI → Oasis.strokeBatch → Photopea 画布
+```
+
+这是 **Oasis 原生绘画**的验证作品：一个空白的 Photopea 文档完全通过 `oasis_native` 和原生 `Oasis.*` CDP 调用绘制而成——没有使用 Photopea URL 脚本，没有使用 `page.evaluate`，没有使用 Playwright 绘画，也没有导入任何图像。DSH 智能体是画师，Oasis 是原生浏览器控制层，Photopea 是画布。
 
 - **38 次 `Oasis.strokeBatch` 调用**
 - **583 笔触 / 8,092 个指针采样点**
@@ -31,6 +37,16 @@ Oasis 官方：[oasiswww.com](https://www.oasiswww.com/) · [开始使用](https
 - 原生方法包括 `clickPoint`、`clickHandle`、`typeIntoHandle`、`fillForm`、`pressKey`、`strokeBatch`、`captureViewportImage` 和 `listDownloads`
 
 产物：[最终 PNG](docs/assets/photopea-native-painting.png) · [编辑器截图](docs/assets/photopea-native-painting-editor.png) · [网格裁剪图](docs/assets/photopea-native-paint-grid.png) · [提示词简报](examples/photopea-native-prompt-brief.md) · [完整报告](examples/photopea-native-painting-report.md) · [过程说明](docs/PHOTOPEA_NATIVE_PAINTING.md)。
+
+## Oasis 能力栈
+
+| 层级 | DSH 获得的能力 |
+| --- | --- |
+| **Oasis 引擎** | 运行在 Node.js 中的真正 JavaScript 浏览器引擎——独立于 Chromium/WebKit/Gecko——支持 macOS、Windows 和无头 Linux。 |
+| **SDL** | 稳定后的视觉场景以文本呈现：`@eN` 句柄、0–100 几何、角色、文本、状态、链接和视觉线索。智能体无需 OCR 或截图优先循环即可推理、查找、比较差异并操作。 |
+| **原生 Oasis CDP** | 完整的 22 方法 `Oasis.*` 接口：钢笔 `stroke`/`strokeBatch`、`clickPoint`、网格截图、原生查找/差异比较/填充、文件输入、下载等。 |
+| **VMPrint** | 从实时页面、HTML 或 Markdown 在进程内生成矢量 PDF：分页或连续布局、print/screen 媒体、纸张控制以及时间线 PDF 演示——无需 Chromium。 |
+| **工具集** | 五个 DSH 工具——`oasis_browser`、`oasis_native`、`oasis_print`、`oasis_visual_diff`、`oasis_markdown_pdf`——加上十二个面向 Photopea、调试、研究、QA、报告和会话的技能。 |
 
 ## 你能获得什么
 
@@ -51,9 +67,11 @@ Oasis 官方：[oasiswww.com](https://www.oasiswww.com/) · [开始使用](https
 
 ## 为什么 DSH 选择 Oasis
 
-Oasis 是一个运行在 Node.js 内部的 JavaScript 浏览器引擎。DSH 由此获得真正的渲染引擎，具备 **文本优先的空间 API**、**VMPrint 矢量输出**、**Playwright 兼容性**，并且**无需下载 Chromium**。
+Oasis 不是薄薄一层自动化封装。它是一个在 Node.js 内部渲染并把结果暴露为结构化空间数据的 JavaScript 浏览器引擎。DSH 从同一引擎获得三种不同的优势：**SDL** 用于节省 token 的理解，**原生 CDP** 用于精确操作，**VMPrint** 用于矢量发布。Playwright 仍作为兼容层保留，但不再是集成的中心。
 
 ### 节省 token：以 SDL 而非截图查看页面
+
+**SDL 是页面理解的真相来源**：文本与几何，而非像素。截图用于视觉 QA，不用于寻找控件。
 
 - Oasis 将稳定后的页面投影为紧凑的 **空间描述语言（Spatial Description Language，SDL）**草图：`@eN` 句柄、0–100 矩形、角色、文本、状态、链接和视觉线索。
 - `find` 返回精确的 `cssRect` 和 `viewportRect`；`observe compact:true` 返回几何信息和标签，而不会返回完整草图或快照；`diff` 只返回变更。
@@ -62,10 +80,12 @@ Oasis 是一个运行在 Node.js 内部的 JavaScript 浏览器引擎。DSH 由�
 
 ### 更精确地控制浏览器
 
+- `oasis_native` 暴露完整的 22 方法 Oasis CDP 接口。它是主要控制路径；Playwright 桥接层是兼容路径。
 - 经修订号锁定的 `@eN` 句柄会在目标过期、位于屏幕外或被遮挡时按失败关闭（fail closed）原则拒绝执行。
 - 几何感知查询（`within`、`rect`、`visibleOnly`、`minWidth`、`minHeight`）让智能体可以在对话框或面板内工作，而不必抓取整个页面。
 - 原生操作涵盖 `click`、`type`、`fill`、`press`、`hover`、`select`、`drag`、`scroll`、`scroll_to`、`screenshot`、`pdf`、`wait`、导航和下载；需要时，Playwright 可通过 `setInputFiles` 驱动文件输入。
 - Playwright 桥接层是兼容层：它在保留 Oasis 作为引擎的同时，增加了定位器、`page.evaluate`、断言和标准 CDP 域。对于 Oasis 原生能力，优先使用 `oasis_native`。
+- 原生方法包括带压感的 `stroke`/`strokeBatch`、`clickPoint`、带网格的 `captureViewportImage`、`findInScene`、`diffSpatialScene`、`selectOption`、`hoverHandle`、`drag`、`fillForm`、`setInputFiles`、`setDownloadBehavior` 和 `listDownloads`。
 - 多个 `sessionId`、持久化 `profileDir`、Cookie 和按会话隔离的下载，可支持相互隔离的账户与长期运行的工作流。
 - 可选的 `revisionPolicy: "recent"` 让位置未变的句柄在经历无关的后台 tick 后仍可使用，前提是来源/类型/名称/文本/几何信息检查通过；默认策略仍为严格模式。
 
@@ -77,7 +97,8 @@ Oasis 是一个运行在 Node.js 内部的 JavaScript 浏览器引擎。DSH 由�
 
 ### 打印并发布 Web 内容
 
-- **VMPrint** 可从实时页面、HTML 或 Markdown 生成矢量 PDF，且无需 Chromium。
+- **VMPrint 是 Oasis 的进程内矢量发布路径**——不是截图转 PDF 的权宜方案。它把同一个渲染页面变成分页矢量 PDF。
+- 来源：实时页面、HTML 或 Markdown——无需 Chromium。
 - 可控制纸张大小（`paperFormat`）、`mediaType`（`print`/`screen`）、`layoutMode`（`paged`/`continuous`）、边距、横向布局、缩放、页码范围、背景以及时间线帧。
 - `oasis_markdown_pdf` 将生成的 Markdown 转为可供审阅的 PDF；`oasis_print` 可将 URL/HTML 捕获为 PDF、PNG、SDL、SDL JSON 或 HTML；`oasis-report-builder` 将研究资料/数据编排成报告。
 - 官方示例和下载：[Print Studio](https://www.oasiswww.com/print/)。
@@ -86,7 +107,7 @@ Oasis 是一个运行在 Node.js 内部的 JavaScript 浏览器引擎。DSH 由�
 
 - Photopea 是一个无明确语义结构的画布应用：普通的 DOM/ARIA 抓取几乎看不到任何内容。Oasis SDL 以文本形式暴露其菜单、工具栏、色板、输入控件、图层缩略图和画布几何信息。
 - 本插件的 `oasis-photopea` 技能涵盖新建文档、填充、形状/文本工具、图层样式和 PNG 导出，采用 SDL 优先的操控方式，并以 Playwright 作为回退。
-- 官方 [Photopea 研究](https://www.oasiswww.com/spatial/photopea/) 展示了使用原生 `Oasis.strokeBatch` 和精细网格裁剪完成的 **6 个图层、286 笔触的压感绘画**。Playwright 桥接层只暴露六个原生 `Oasis.*` 方法；如需 `stroke`/`strokeBatch`、`clickPoint` 和网格裁剪，请使用单独的 `oasis_native` 工具（原生 22 方法 CDP）。请参见下文的[原生绘画演示](#native-photopea-painting)、[高山暮光演示](#photopea-painting-demo)和[提示词驱动的极光峡湾演示](#prompt-driven-photopea-demo)。
+- 官方 [Photopea 研究](https://www.oasiswww.com/spatial/photopea/) 展示了使用原生 `Oasis.strokeBatch` 和精细网格裁剪完成的 **6 个图层、286 笔触的压感绘画**。Playwright 桥接层只暴露六个原生 `Oasis.*` 方法；如需 `stroke`/`strokeBatch`、`clickPoint` 和网格裁剪，请使用单独的 `oasis_native` 工具（原生 22 方法 CDP）。请参见下文的[原生绘画演示](#native-photopea-painting)。
 
 ### 安全与可移植性
 
@@ -277,45 +298,6 @@ oasis_native action=call sessionId=native method=Oasis.strokeBatch params={...}
 
 原生会话与 `oasis_browser` 相互独立：它们的句柄和修订号不可互换。完整方法列表和 `strokeBatch` 绘画步骤见 `oasis-native` 技能。
 
-<a id="photopea-painting-demo"></a>
-
-## Photopea 绘画演示
-
-![Oasis 高山暮光](docs/assets/photopea-alpine-twilight.png)
-
-这幅 1024×768、包含 13 个图层的画作是通过 Oasis 在 Photopea 中由 [examples/photopea-alpine-twilight.js](examples/photopea-alpine-twilight.js) 生成的。画面包括暮色天空、星空、月亮、三组山脉、湖面倒影、一间小屋、后景/前景松树、雪堤和雪面闪光。
-
-该演示通过 Photopea URL 的脚本参数调用 Photopea 自身的脚本 API（图层、多边形选区与填充），随后由 Oasis 截取编辑器画面并获取导出的 PNG。它展示了 Oasis 可以端到端驱动 Photoshop 级画布应用，而无需截图操控循环。
-
-复现步骤：
-
-1. 根据脚本构建 Photopea URL：
-   ```sh
-   node -e "const fs=require('fs');const script=fs.readFileSync('examples/photopea-alpine-twilight.js','utf8');console.log('https://www.photopea.com#'+encodeURIComponent(JSON.stringify({script})))"
-   ```
-2. 使用 `oasis_browser action=open` 以及 `profileDir`/`downloadsDir` 打开该 URL；等待编辑器就绪，然后执行 `observe`。
-3. 使用 **文件 → 导出为 → PNG → 保存**，然后运行 `oasis_browser action=downloads` 将导出的文件复制到工作区。
-   如果工具参数限制较紧，这个 11KB 的哈希 URL 可以通过设置 `options.allowPrivateNetwork:true` 的本地重定向来提供。
-
-该演示是 **Photopea 脚本绘画**，而非 Oasis `strokeBatch` 压感绘画。官方 [Photopea 研究](https://www.oasiswww.com/spatial/photopea/) 展示了使用原生 `Oasis.strokeBatch` 和网格裁剪完成的 6 个图层、286 笔触的压感绘画。Playwright 桥接层暴露六个原生 `Oasis.*` 方法，但不暴露 `strokeBatch`；请使用单独的 `oasis_native` 工具进行原生 `strokeBatch`/`clickPoint`/网格裁剪绘画。
-
-编辑器截图：[docs/assets/photopea-alpine-twilight-editor.png](docs/assets/photopea-alpine-twilight-editor.png)。
-
-<a id="prompt-driven-photopea-demo"></a>
-
-## 提示词驱动的 Photopea 演示
-
-![Oasis 峡湾上空的极光](docs/assets/photopea-aurora-fjord.png)
-
-这是高山暮光的提示词驱动姊妹篇。一个全新的 DSH 子智能体只收到了自然语言[绘画简报](examples/photopea-prompt-brief.md)。它规划构图，编写了一份新的 35KB Photopea 脚本，通过 Oasis 运行，测量首次渲染结果，随后进行修订，并最终导出 34 个图层、1280×800 的画作。
-
-- **Oasis 的作用：** Oasis 加载并渲染 Photopea，通过 SDL 暴露其 UI，生成截图，并处理导出/下载自动化。**执行绘画脚本的是 Photopea 的 URL 脚本引擎**；Oasis 本身没有绘制形状，也没有使用原生 `Oasis.strokeBatch`。
-- **迭代证据：** 极光倒影对比度的亮度从 +15.7 提升到 +18.8；前景雪地顶部区域均值从 25.9 → 32.2；整体平均亮度从 53.7 → 56.0；不同颜色数量从 32,124 → 35,522。
-- **产物：** [最终画作](docs/assets/photopea-aurora-fjord.png) · [首次渲染](docs/assets/photopea-aurora-fjord-first.png) · [编辑器截图](docs/assets/photopea-aurora-fjord-editor.png) · [智能体编写的脚本](examples/photopea-aurora-fjord.js) · [自我点评](docs/PHOTOPEA_AURORA_FJORD_CRITIQUE.md)。
-- **过程与注意事项：** [PHOTOPEA_PROMPT_DEMO.md](docs/PHOTOPEA_PROMPT_DEMO.md)。
-
-这是通过 Photopea 脚本 API 进行的提示词驱动规划/代码生成——它不是扩散图像生成器，也不是原生 `Oasis.strokeBatch` 钢笔绘画。如需原生 Oasis 绘画，请使用 `oasis_native`；由于模型没有图像输入，智能体使用了程序化的像素/图层检查，因此最终图像仍值得进行人工视觉审阅。
-
 ## 视觉 QA
 
 使用 `oasis_browser action=screenshot` 捕获基准截图和当前截图，然后进行比较：
@@ -395,7 +377,7 @@ npm test
 
 测试套件会运行单元测试，以及针对以下内容的真实 Oasis 子进程集成测试：SDL 观察、紧凑空间节点、几何感知查找过滤器、结构化差异、修订策略、点击/输入/填充/选择/拖拽/滚动、截图、视觉差异比较、Markdown 转 PDF、VMPrint PDF、Playwright 断言/文件脚本、完整的 22 方法原生 `oasis_native` 覆盖（strokeBatch、网格捕获、文件、下载、历史记录及所有其他 `Oasis.*` 方法）、原生生命周期/策略检查、CDP、下载、导航/历史、多会话限制、超时恢复、时间线 PDF、结构化表格提取、打印格式、请求策略、脱敏、路径安全、命名/元数据、技能完整性、本地多步骤应用工作流、调试插桩工作流，以及配置文件持久化/隔离。
 
-验证记录还包括：一个脚本化的 13 个图层 Photopea 绘画演示、一个提示词驱动的 34 个图层极光峡湾演示，以及 Oasis 原生 583 笔触的 Photopea 绘画（不包含在 `npm test` 中，因为它们需要访问公开的 Photopea 网站）。
+验证记录还包括 Oasis 原生 583 笔触的 Photopea 绘画（不包含在 `npm test` 中，因为它需要访问公开的 Photopea 网站）。
 
 ## 故障排查
 
@@ -424,16 +406,16 @@ npm test
 - `docs/USAGE.md` — 详细工作流与示例。
 - `docs/PLAYWRIGHT.md` — Playwright 定位器/断言自动化指南。
 - `docs/PHOTOPEA.md` — Photopea 工作流与能力说明。
-- `docs/PHOTOPEA_PROMPT_DEMO.md` — 提示词驱动极光峡湾演示的过程、指标和产物。
 - `docs/PHOTOPEA_NATIVE_PAINTING.md` — 原生 Oasis Photopea 绘画过程与产物。
-- `docs/PHOTOPEA_AURORA_FJORD_CRITIQUE.md` — 首次渲染点评与迭代证据。
 - `docs/OASIS_RESEARCH.md` — 基于源码的 Oasis 调研及 EnvoyHome 对照。
 - `docs/VERIFICATION.md` — 自动化与实际环境验证记录。
-- `examples/photopea-alpine-twilight.js` — 绘画演示所用的 Photopea 脚本。
-- `examples/photopea-aurora-fjord.js` — 智能体编写的提示词驱动绘画脚本。
-- `examples/photopea-prompt-brief.md` — 提示词驱动演示的自然语言简报。
 - `examples/photopea-native-prompt-brief.md` — 原生 Oasis 绘画简报。
 - `examples/photopea-native-painting-report.md` — 原生绘画方法、笔触统计与验证。
 - `docs/assets/` — 绘画演示图像。
 - `test/` — 单元测试与集成测试。
-- `README.zh.md` — 简体中文 README。
+- [README.md](README.md) — English README.
+- [README.zh.md](README.zh.md) — 简体中文 README。
+
+---
+
+<p align="center">语言：<a href="README.md">English</a> · <a href="README.zh.md">简体中文</a></p>

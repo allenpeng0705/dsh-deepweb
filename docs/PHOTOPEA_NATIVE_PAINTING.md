@@ -2,7 +2,7 @@
 
 ![Aurora over the Fjord — native Oasis painting](assets/photopea-native-painting.png)
 
-This is the **native Oasis painting** proof. The artwork was produced from a blank Photopea document using only the installed `oasis_native` tool and native `Oasis.*` CDP calls—no Photopea URL script, no `page.evaluate`, no Playwright painting, and no imported image.
+This is the **native Oasis painting** proof. A DSH subagent acted as the painter: it used the installed `oasis_native` tool to control Oasis, and Oasis loaded Photopea, read its UI through SDL, clicked/typed/filled controls, and dispatched pen pointer events with `Oasis.strokeBatch`. The artwork was produced from a blank Photopea document using only `oasis_native` and native `Oasis.*` CDP calls—no Photopea URL script, no `page.evaluate`, no Playwright painting, and no imported image.
 
 The actual paint is brush output from **`Oasis.strokeBatch`**: 38 batches, 583 strokes, 8,092 pointer samples, 32 foreground colors, and 5 layers.
 

@@ -34,7 +34,17 @@ oasis_browser action=open url=https://www.photopea.com sessionId=photopea option
 
 The public site may first show a marketing page; click **Start using Photopea** once and wait for the editor. A persistent profile may skip this on later runs.
 
+## Native painting demo: Aurora over the Fjord
+
+![Aurora over the Fjord — native Oasis painting](assets/photopea-native-painting.png)
+
+This is the **native Oasis painting** proof: a blank 1024×768 Photopea document painted through `oasis_native` only, with no Photopea URL script, no `page.evaluate`, no Playwright painting, and no imported image. The final image used **38 `Oasis.strokeBatch` calls, 583 strokes, 8,092 pointer samples, 32 colors, and 5 layers**.
+
+The full process and artifacts are in [PHOTOPEA_NATIVE_PAINTING.md](PHOTOPEA_NATIVE_PAINTING.md), with the detailed stroke report in [examples/photopea-native-painting-report.md](../examples/photopea-native-painting-report.md).
+
 ## Painting demo: Oasis Alpine Twilight
+
+> **Scripted comparison:** this demo uses Photopea's URL script API, not native Oasis painting.
 
 ![Oasis Alpine Twilight](assets/photopea-alpine-twilight.png)
 
@@ -54,6 +64,8 @@ This is **scripted painting**, not native Oasis pen-pressure painting. The offic
 
 ## Prompt-driven demo: Aurora over Oasis Fjord
 
+> **Scripted comparison:** this demo uses Photopea's URL script API, not native Oasis painting.
+
 ![Aurora over Oasis Fjord](assets/photopea-aurora-fjord.png)
 
 A fresh DSH subagent was given the natural-language [painting brief](../examples/photopea-prompt-brief.md), authored a new 35KB Photopea script, rendered it through Oasis, measured the result, made a revision, and exported a 34-layer, 1280×800 painting. It is a prompt-driven planning/code-generation workflow, not a diffusion model, and not native `Oasis.strokeBatch` pen painting.
@@ -61,14 +73,6 @@ A fresh DSH subagent was given the natural-language [painting brief](../examples
 Oasis loaded/rendered Photopea, exposed the UI via SDL, captured screenshots, and handled the export/download flow; **Photopea's own script engine executed the painting script**. Oasis did not draw the shapes itself in this demo.
 
 Full process, metrics, iteration notes, and artifact links: [PHOTOPEA_PROMPT_DEMO.md](PHOTOPEA_PROMPT_DEMO.md).
-
-## Native painting demo: Aurora over the Fjord
-
-![Aurora over the Fjord — native Oasis painting](assets/photopea-native-painting.png)
-
-This is the **native Oasis painting** proof: a blank 1024×768 Photopea document painted through `oasis_native` only, with no Photopea URL script, no `page.evaluate`, no Playwright painting, and no imported image. The final image used **38 `Oasis.strokeBatch` calls, 583 strokes, 8,092 pointer samples, 32 colors, and 5 layers**.
-
-The full process and artifacts are in [PHOTOPEA_NATIVE_PAINTING.md](PHOTOPEA_NATIVE_PAINTING.md), with the detailed stroke report in [examples/photopea-native-painting-report.md](../examples/photopea-native-painting-report.md).
 
 Then observe/find/click with the returned revision. The skill contains recipes for:
 

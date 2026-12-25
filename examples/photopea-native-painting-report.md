@@ -2,11 +2,12 @@
 
 ## Result
 
-A 1024×768 RGB painting, **Aurora over the Fjord - Native Oasis**, was made from a blank
-Photopea document using only the installed `oasis_native` tool (`Oasis.*` CDP calls) and
-native pen strokes. No Photopea URL script, no `page.evaluate`, no Playwright painting and no
-imported image were used. The only bitmap in the document is the brush output of
-`Oasis.strokeBatch`.
+A 1024×768 RGB painting, **Aurora over the Fjord - Native Oasis**, was made by a DSH
+subagent from a blank Photopea document using only the installed `oasis_native` tool
+(`Oasis.*` CDP calls) and native pen strokes. The DSH agent chose the controls and strokes;
+Oasis loaded Photopea and dispatched the native pointer events; Photopea rendered the
+canvas. No Photopea URL script, no `page.evaluate`, no Playwright painting and no imported
+image were used. The only bitmap in the document is the brush output of `Oasis.strokeBatch`.
 
 - Native session: `photopea-native-paint` (closed at the end)
 - Profile: `.oasis/profiles/photopea-native-paint`

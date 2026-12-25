@@ -1,16 +1,16 @@
 <p align="center">
-  <a href="https://www.oasiswww.com/"><img src="docs/assets/oasis-logo.webp" alt="Oasis" height="56"></a>
+  <a href="https://www.oasiswww.com/"><img src="docs/assets/oasis-logo.webp" alt="Oasis" height="96" width="96"></a>
   <span>&nbsp;&nbsp;×&nbsp;&nbsp;</span>
-  <a href="https://www.deepseek.com/"><img src="docs/assets/deepseek-logo.svg" alt="DeepSeek" height="28"></a>
+  <a href="https://www.deepseek.com/"><img src="docs/assets/deepseek-logo.svg" alt="DeepSeek" height="34"></a>
 </p>
 
 <p align="center"><sub>Oasis browser engine × DeepSeek Harness</sub></p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.zh.md">中文</a></p>
+<p align="center">Language: <strong>English</strong> · <a href="README.zh.md">简体中文</a></p>
 
 # Oasis browser for DeepSeek Harness
 
-`@deepseek-ai/dsh-oasis-browser` is a Host-only DeepSeek Harness bundle that adds Oasis (`@oasiswww/browser`) as a browser tool. It provides a stateful browser, SDL observation, revision-locked page actions, VMPrint output, and Playwright compatibility without Chromium.
+`@deepseek-ai/dsh-oasis-browser` brings the **Oasis JavaScript browser engine** into DeepSeek Harness. Oasis is not a Chromium wrapper: it renders in Node.js and exposes the settled page as a text-first spatial scene (**SDL**), native 22-method CDP control, and **VMPrint** vector output. DSH gets token-efficient page understanding, precise pen-level actuation, and in-process print publishing—with Playwright available only as a compatibility layer.
 
 Official Oasis: [oasiswww.com](https://www.oasiswww.com/) · [Get Started](https://www.oasiswww.com/start/) · [Photopea study](https://www.oasiswww.com/spatial/photopea/) · [Print Studio](https://www.oasiswww.com/print/) · [Playwright guide](https://www.oasiswww.com/library/#playwright) · [Spatial Protocol](https://www.oasiswww.com/spatial/protocol/)
 
@@ -20,7 +20,13 @@ Official Oasis: [oasiswww.com](https://www.oasiswww.com/) · [Get Started](https
 
 ![Aurora over the Fjord — native Oasis painting](docs/assets/photopea-native-painting.png)
 
-This is the **native Oasis painting** proof. A blank Photopea document was painted entirely through `oasis_native` and native `Oasis.*` CDP calls—no Photopea URL script, no `page.evaluate`, no Playwright painting, and no imported image.
+**Who painted this?** A DSH subagent acted as the painter. It used the `oasis_native` tool to control Oasis; Oasis loaded Photopea, read its UI through SDL, clicked/typed/filled controls, and dispatched pen pointer events with `Oasis.strokeBatch`. Photopea rendered those strokes onto its canvas.
+
+```text
+DSH subagent → oasis_native → native Oasis CDP → Photopea UI → Oasis.strokeBatch → Photopea canvas
+```
+
+This is the **native Oasis painting** proof: a blank Photopea document painted entirely through `oasis_native` and native `Oasis.*` CDP calls—no Photopea URL script, no `page.evaluate`, no Playwright painting, and no imported image. The DSH agent is the painter; Oasis is the native browser-control layer; Photopea is the canvas.
 
 - **38 `Oasis.strokeBatch` calls**
 - **583 strokes / 8,092 pointer samples**
@@ -29,6 +35,16 @@ This is the **native Oasis painting** proof. A blank Photopea document was paint
 - Native methods included `clickPoint`, `clickHandle`, `typeIntoHandle`, `fillForm`, `pressKey`, `strokeBatch`, `captureViewportImage`, and `listDownloads`
 
 Artifacts: [final PNG](docs/assets/photopea-native-painting.png) · [editor screenshot](docs/assets/photopea-native-painting-editor.png) · [grid crop](docs/assets/photopea-native-paint-grid.png) · [prompt brief](examples/photopea-native-prompt-brief.md) · [full report](examples/photopea-native-painting-report.md) · [process notes](docs/PHOTOPEA_NATIVE_PAINTING.md).
+
+## The Oasis power stack
+
+| Layer | What DSH gets |
+| --- | --- |
+| **Oasis engine** | A real JavaScript browser engine running in Node.js—independent of Chromium/WebKit/Gecko—on macOS, Windows, and headless Linux. |
+| **SDL** | The settled visual scene as text: `@eN` handles, 0–100 geometry, roles, text, state, links, and visual cues. Agents can reason, find, diff, and act without OCR or a screenshot-first loop. |
+| **Native Oasis CDP** | The full 22-method `Oasis.*` surface: pen `stroke`/`strokeBatch`, `clickPoint`, grid captures, native find/diff/fill, file inputs, downloads, and more. |
+| **VMPrint** | In-process vector PDF from live pages, HTML, or Markdown: paged or continuous layouts, print/screen media, paper controls, and timeline PDF decks—without Chromium. |
+| **Toolbelt** | Five DSH tools—`oasis_browser`, `oasis_native`, `oasis_print`, `oasis_visual_diff`, `oasis_markdown_pdf`—plus twelve focused skills for Photopea, debugging, research, QA, reports, and sessions. |
 
 ## What you get
 
@@ -49,9 +65,11 @@ Use **`oasis_browser`** as the **Playwright compatibility layer**: Playwright lo
 
 ## Why Oasis for DSH
 
-Oasis is a JavaScript browser engine that runs inside Node.js. DSH gets a real rendering engine with a **text-first spatial API**, **VMPrint vector output**, **Playwright compatibility**, and **no Chromium download**.
+Oasis is not a thin automation wrapper. It is a JavaScript browser engine that renders inside Node.js and exposes the result as structured spatial data. DSH gets three distinct advantages from the same engine: **SDL** for token-efficient understanding, **native CDP** for precise actuation, and **VMPrint** for vector publishing. Playwright remains available for compatibility, but it is no longer the center of the integration.
 
 ### Save tokens: see the page as SDL, not screenshots
+
+**SDL is the source of truth** for page understanding: text and geometry, not pixels. Use screenshots for visual QA, not for finding controls.
 
 - Oasis projects the settled page into a compact **Spatial Description Language (SDL)** sketch: `@eN` handles, 0–100 rectangles, roles, text, state, links, and visual cues.
 - `find` returns exact `cssRect` and `viewportRect`; `observe compact:true` returns geometry and labels without a full sketch or snapshot; `diff` returns only changes.
@@ -60,10 +78,12 @@ Oasis is a JavaScript browser engine that runs inside Node.js. DSH gets a real r
 
 ### Control the browser more precisely
 
+- `oasis_native` exposes the full 22-method Oasis CDP surface. It is the primary control path; the Playwright bridge is the compatibility path.
 - Revision-locked `@eN` handles fail closed on stale, offscreen, or occluded targets.
 - Geometry-aware queries (`within`, `rect`, `visibleOnly`, `minWidth`, `minHeight`) let an agent work inside a dialog or panel instead of scraping the whole page.
 - Native actions cover `click`, `type`, `fill`, `press`, `hover`, `select`, `drag`, `scroll`, `scroll_to`, `screenshot`, `pdf`, `wait`, navigation, and downloads; Playwright can drive file inputs through `setInputFiles` when needed.
 - The Playwright bridge is the compatibility layer: it adds locators, `page.evaluate`, assertions, and standard CDP domains while keeping Oasis as the engine. Prefer `oasis_native` for Oasis-native capabilities.
+- Native methods include `stroke`/`strokeBatch` with pen pressure, `clickPoint`, `captureViewportImage` with grid, `findInScene`, `diffSpatialScene`, `selectOption`, `hoverHandle`, `drag`, `fillForm`, `setInputFiles`, `setDownloadBehavior`, and `listDownloads`.
 - Multiple `sessionId`s, persistent `profileDir`s, cookies, and per-session downloads support isolated accounts and long-running workflows.
 - Optional `revisionPolicy: "recent"` lets stationary handles survive unrelated background ticks with source/kind/name/text/geometry checks; the default remains strict.
 
@@ -75,7 +95,8 @@ Oasis is a JavaScript browser engine that runs inside Node.js. DSH gets a real r
 
 ### Print and publish the web
 
-- **VMPrint** produces vector PDFs from live pages, HTML, or Markdown—without Chromium.
+- **VMPrint is Oasis's in-process vector publishing path**—not a screenshot-to-PDF workaround. It turns the same rendered page into paged vector PDFs.
+- Sources: live pages, HTML, or Markdown—without Chromium.
 - Control paper size (`paperFormat`), `mediaType` (`print`/`screen`), `layoutMode` (`paged`/`continuous`), margins, landscape, scale, page ranges, backgrounds, and timeline frames.
 - `oasis_markdown_pdf` turns generated Markdown into a review-ready PDF; `oasis_print` captures URLs/HTML to PDF, PNG, SDL, SDL JSON, or HTML; `oasis-report-builder` composes research/data into reports.
 - Official examples and downloads: [Print Studio](https://www.oasiswww.com/print/).
@@ -84,7 +105,7 @@ Oasis is a JavaScript browser engine that runs inside Node.js. DSH gets a real r
 
 - Photopea is an unsemantic canvas app: ordinary DOM/ARIA scraping sees almost nothing. Oasis SDL exposes its menus, toolbars, swatches, inputs, layer thumbnails, and canvas geometry as text.
 - This plugin's `oasis-photopea` skill covers New Document, Fill, shape/text tools, layer styles, and PNG export with SDL-first piloting plus Playwright fallback.
-- The official [Photopea study](https://www.oasiswww.com/spatial/photopea/) demonstrates **6-layer, 286-stroke pen-pressure painting** using native `Oasis.strokeBatch` and surgical grid crops. The Playwright bridge exposes six native `Oasis.*` methods; use the separate `oasis_native` tool (native 22-method CDP) for `stroke`/`strokeBatch`, `clickPoint`, and grid crops. See the [native painting demo](#native-photopea-painting), the [Alpine Twilight demo](#photopea-painting-demo), and the [prompt-driven Aurora Fjord demo](#prompt-driven-photopea-demo) below.
+- The official [Photopea study](https://www.oasiswww.com/spatial/photopea/) demonstrates **6-layer, 286-stroke pen-pressure painting** using native `Oasis.strokeBatch` and surgical grid crops. The Playwright bridge exposes six native `Oasis.*` methods; use the separate `oasis_native` tool (native 22-method CDP) for `stroke`/`strokeBatch`, `clickPoint`, and grid crops. See the [native painting demo](#native-photopea-painting) below.
 
 ### Security and portability
 
@@ -273,41 +294,6 @@ Native methods include `stroke`, `strokeBatch`, `clickPoint`, `captureViewportIm
 
 Native sessions are separate from `oasis_browser`: their handles and revisions are not interchangeable. Use the `oasis-native` skill for the full method list and the `strokeBatch` painting recipe.
 
-## Photopea painting demo
-
-![Oasis Alpine Twilight](docs/assets/photopea-alpine-twilight.png)
-
-This 1024×768, 13-layer painting was generated in Photopea through Oasis by [examples/photopea-alpine-twilight.js](examples/photopea-alpine-twilight.js). It includes a twilight sky, star field, moon, three mountain ranges, lake reflections, a cabin, back/front pines, snow banks, and snow glints.
-
-The demo uses Photopea's own scripting API (layers, polygon selections, and fills) passed through the Photopea URL script parameter, then Oasis screenshots the editor and captures the exported PNG. It demonstrates that Oasis can drive a Photoshop-class canvas app end to end without a screenshot-piloting loop.
-
-Reproduce:
-
-1. Build a Photopea URL from the script:
-   ```sh
-   node -e "const fs=require('fs');const script=fs.readFileSync('examples/photopea-alpine-twilight.js','utf8');console.log('https://www.photopea.com#'+encodeURIComponent(JSON.stringify({script})))"
-   ```
-2. Open the URL with `oasis_browser action=open` and a `profileDir`/`downloadsDir`; wait for the editor, then `observe`.
-3. Use **File → Export as → PNG → Save**, then `oasis_browser action=downloads` to copy the exported file into the workspace.
-   The 11KB hash URL can be served through a local redirect with `options.allowPrivateNetwork:true` if a tool argument limit is tight.
-
-The demo is **Photopea-scripted painting**, not Oasis `strokeBatch` pressure painting. The official [Photopea study](https://www.oasiswww.com/spatial/photopea/) demonstrates a 6-layer, 286-stroke pen-pressure painting with native `Oasis.strokeBatch` and grid crops. The Playwright bridge exposes six native `Oasis.*` methods and does not expose `strokeBatch`; use the separate `oasis_native` tool for native `strokeBatch`/`clickPoint`/grid-crop painting.
-
-Editor screenshot: [docs/assets/photopea-alpine-twilight-editor.png](docs/assets/photopea-alpine-twilight-editor.png).
-
-## Prompt-driven Photopea demo
-
-![Aurora over Oasis Fjord](docs/assets/photopea-aurora-fjord.png)
-
-This is the prompt-driven companion to Alpine Twilight. A fresh DSH subagent was given only the natural-language [painting brief](examples/photopea-prompt-brief.md). It planned the composition, authored a new 35KB Photopea script, ran it through Oasis, measured the first render, revised it, and exported the final 34-layer, 1280×800 painting.
-
-- **Oasis's role:** Oasis loaded and rendered Photopea, exposed its UI through SDL, produced screenshots, and handled the export/download automation. **Photopea's URL script engine executed the painting script**; Oasis did not draw the shapes itself and did not use native `Oasis.strokeBatch`.
-- **Iteration evidence:** aurora reflection contrast improved from +15.7 to +18.8 luminance; foreground snow top-band mean rose 25.9 → 32.2; overall mean luminance 53.7 → 56.0; unique colors 32,124 → 35,522.
-- **Artifacts:** [final painting](docs/assets/photopea-aurora-fjord.png) · [first render](docs/assets/photopea-aurora-fjord-first.png) · [editor screenshot](docs/assets/photopea-aurora-fjord-editor.png) · [agent-authored script](examples/photopea-aurora-fjord.js) · [self-critique](docs/PHOTOPEA_AURORA_FJORD_CRITIQUE.md).
-- **Process and caveats:** [PHOTOPEA_PROMPT_DEMO.md](docs/PHOTOPEA_PROMPT_DEMO.md).
-
-This is prompt-driven planning/code generation through Photopea's scripting API—not a diffusion image generator, and not native `Oasis.strokeBatch` pen painting. For native Oasis painting, use `oasis_native`; the agent used programmatic pixel/layer checks because the model has no image input, so the final image deserves human visual review.
-
 ## Visual QA
 
 Capture baseline and current screenshots with `oasis_browser action=screenshot`, then compare them:
@@ -385,7 +371,7 @@ npm test
 
 The suite runs unit tests plus real Oasis subprocess integration tests for SDL observation, compact spatial nodes, geometry-aware find filters, structured diff, revision policy, click/type/fill/select/drag/scroll, screenshots, visual diffing, Markdown-to-PDF, VMPrint PDF, Playwright assertions/file scripts, complete 22-method native `oasis_native` coverage (strokeBatch, grid capture, files, downloads, history, and all other `Oasis.*` methods), native lifecycle/policy checks, CDP, downloads, navigation/history, multi-session limits, timeout recovery, timeline PDFs, structured table extraction, print formats, request policy, redaction, path safety, naming/metadata, skill integrity, a local multi-step app workflow, a debug-instrumentation workflow, and profile persistence/isolation.
 
-The verification record also includes a scripted 13-layer Photopea painting demo, a prompt-driven 34-layer Aurora Fjord demo, and the native Oasis 583-stroke Photopea painting (not part of `npm test`, because they require the public Photopea site).
+The verification record also includes the native Oasis 583-stroke Photopea painting (not part of `npm test`, because it requires the public Photopea site).
 
 ## Troubleshooting
 
@@ -414,16 +400,15 @@ The verification record also includes a scripted 13-layer Photopea painting demo
 - `docs/USAGE.md` — detailed workflows and examples.
 - `docs/PLAYWRIGHT.md` — Playwright locator/assertion automation guide.
 - `docs/PHOTOPEA.md` — Photopea workflow and capability notes.
-- `docs/PHOTOPEA_PROMPT_DEMO.md` — prompt-driven Aurora Fjord process, metrics, and artifacts.
 - `docs/PHOTOPEA_NATIVE_PAINTING.md` — native Oasis Photopea painting process and artifacts.
-- `docs/PHOTOPEA_AURORA_FJORD_CRITIQUE.md` — first-render critique and iteration evidence.
 - `docs/OASIS_RESEARCH.md` — source-backed Oasis research and EnvoyHome comparison.
 - `docs/VERIFICATION.md` — automated and live verification record.
-- `examples/photopea-alpine-twilight.js` — the Photopea script used for the painting demo.
-- `examples/photopea-aurora-fjord.js` — agent-authored prompt-driven painting script.
-- `examples/photopea-prompt-brief.md` — natural-language brief for the prompt-driven demo.
 - `examples/photopea-native-prompt-brief.md` — native Oasis painting brief.
 - `examples/photopea-native-painting-report.md` — native painting methods, stroke tally, and verification.
 - `docs/assets/` — painting demo images.
 - `test/` — unit and integration tests.
-- `README.zh.md` — Simplified Chinese README.
+- [README.zh.md](README.zh.md) — Simplified Chinese README.
+
+---
+
+<p align="center">Language: <a href="README.md">English</a> · <a href="README.zh.md">简体中文</a></p>
