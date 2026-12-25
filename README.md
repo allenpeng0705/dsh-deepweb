@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.oasiswww.com/"><img src="docs/assets/oasis-logo.webp" alt="Oasis" height="96" width="96"></a>
+  <a href="https://www.oasiswww.com/"><img src="docs/assets/oasis.jpg" alt="Oasis" height="96"></a>
   <span>&nbsp;&nbsp;×&nbsp;&nbsp;</span>
   <a href="https://www.deepseek.com/"><img src="docs/assets/deepseek-logo.svg" alt="DeepSeek" height="34"></a>
 </p>
