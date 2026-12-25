@@ -88,3 +88,20 @@ For a long script URL, the agent used a temporary localhost page that redirects 
 - This is **Photopea scripting**, not native `DeepWeb.strokeBatch` pen-pressure painting. See the [native painting report](PHOTOPEA_NATIVE_PAINTING.md) for the pen workflow; the Playwright bridge does not expose `strokeBatch`, while the separate `deepweb_native` tool does.
 - The editor screenshot is the 1280×800 viewport after `fitTheArea()`; Photopea fits height here, so the screenshot clips the artboard sides. The exported PNG is the full 1280×800 artwork.
 - Photopea's `app` and `SolidColor` globals are not visible to `page.evaluate` in the main page; the URL script API is the working script path.
+
+## Second prompt run: Aurora Fjord Nocturne (video)
+
+A fresh DSH subagent was given the same [painting brief](../examples/photopea-prompt-brief.md) and authored a new 36-layer script for a different composition: a high-vantage V-shaped fjord, a moon above the far water, and a violet/teal/green aurora sweeping upper-left to lower-right.
+
+![Prompt-driven Photopea painting video poster](assets/photopea-prompt-demo-poster.png)
+
+[Watch the 55-second MP4](assets/photopea-prompt-demo.mp4) · [final PNG](assets/photopea-aurora-fjord-v2.png) · [first render](assets/photopea-aurora-fjord-v2-first.png) · [first script](../examples/photopea-aurora-fjord-v2.js) · [revised script](../examples/photopea-aurora-fjord-v2-revised.js)
+
+The video is built from the actual Photopea editor frames: a title and prompt card, the DSH-authored script, the first render, a side-by-side revision, all 12 captured painting stages, the final export, and an outro. It is 1920×1080 H.264 at 30 fps.
+
+The first render revealed two Photopea scripting pitfalls that are now fixed in the revised script:
+
+- **Closure-based ribbon widths were mis-evaluated.** A `scaled()` helper returned functions that Photopea evaluated incorrectly, filling whole layers. The revised script multiplies widths by a plain numeric scale instead.
+- **Zero-area polygons could fill a whole layer.** After clamping, 22 fills were degenerate; `poly()` now skips them.
+
+The revision also localized the aurora, dimmed the bright core, restored a deep indigo night sky, and deepened water/reflection contrast. The top-half mean luminance dropped from 217.6 to 65.5, and the export grew from 152,905 to 284,358 bytes with 30,293 unique colors. The final document has 36 named layers, 12 stage blocks, and 2,046 fills; the export SHA-256 is `916b5634352c981439f0bccef8f54580ba862137619b955d3cb0f303bdc54d82`.

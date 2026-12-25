@@ -74,6 +74,8 @@ DeepWeb loaded/rendered Photopea, exposed the UI via SDL, captured screenshots, 
 
 Full process, metrics, iteration notes, and artifact links: [PHOTOPEA_PROMPT_DEMO.md](PHOTOPEA_PROMPT_DEMO.md).
 
+For a second fresh prompt run and a 55-second video of the prompt → script → first render → revision → export workflow, see [Aurora Fjord Nocturne (video)](PHOTOPEA_PROMPT_DEMO.md#second-prompt-run-aurora-fjord-nocturne-video).
+
 Then observe/find/click with the returned revision. The skill contains recipes for:
 
 - New document (`File → New...`)

@@ -59,6 +59,14 @@ DSH subagent → deepweb_native → native CDP → Photopea UI → DeepWeb.strok
 
 Artifacts: [final PNG](docs/assets/photopea-native-painting.png) · [editor screenshot](docs/assets/photopea-native-painting-editor.png) · [grid crop](docs/assets/photopea-native-paint-grid.png) · [prompt brief](examples/photopea-native-prompt-brief.md) · [full report](examples/photopea-native-painting-report.md) · [process notes](docs/PHOTOPEA_NATIVE_PAINTING.md).
 
+## Prompt-driven painting video
+
+[![Prompt-driven Photopea painting demo](docs/assets/photopea-prompt-demo-poster.png)](docs/assets/photopea-prompt-demo.mp4)
+
+A fresh DSH subagent read the [painting brief](examples/photopea-prompt-brief.md), authored a 36-layer Photopea script, and painted **Aurora Fjord Nocturne** through DeepWeb. The 55-second video shows the prompt, the script, the first render, the revision, and 12 captured painting stages.
+
+[Watch the MP4](docs/assets/photopea-prompt-demo.mp4) · [final PNG](docs/assets/photopea-aurora-fjord-v2.png) · [first render](docs/assets/photopea-aurora-fjord-v2-first.png) · [process notes](docs/PHOTOPEA_PROMPT_DEMO.md#second-prompt-run-aurora-fjord-nocturne-video).
+
 ## Requirements
 
 - DeepSeek Harness `0.3.0-rc.4` (declared `engines.dsh: ^0.3.0-rc.4`).

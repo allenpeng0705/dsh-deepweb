@@ -56,6 +56,14 @@ function poly(l, pts, hex) {
       Math.round(clamp(pts[i][1], 0, H))
     ]);
   }
+  /* a degenerate selection (zero area) can make Photopea fill the whole layer */
+  var area = 0;
+  for (var i = 0; i < q.length; i++) {
+    var a = q[i];
+    var b = q[(i + 1) % q.length];
+    area += a[0] * b[1] - b[0] * a[1];
+  }
+  if (q.length < 3 || area === 0) return;
   doc.activeLayer = l;
   doc.selection.select(q, SelectionType.REPLACE, 0, true);
   doc.selection.fill(col(hex));

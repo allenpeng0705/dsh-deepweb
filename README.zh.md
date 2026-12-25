@@ -61,6 +61,14 @@ DSH 子智能体 → deepweb_native → 原生 CDP → Photopea UI → DeepWeb.s
 
 产物：[最终 PNG](docs/assets/photopea-native-painting.png) · [编辑器截图](docs/assets/photopea-native-painting-editor.png) · [网格裁剪图](docs/assets/photopea-native-paint-grid.png) · [提示词简报](examples/photopea-native-prompt-brief.md) · [完整报告](examples/photopea-native-painting-report.md) · [过程记录](docs/PHOTOPEA_NATIVE_PAINTING.md)。
 
+## 提示词驱动的绘画视频
+
+[![提示词驱动的 Photopea 绘画演示](docs/assets/photopea-prompt-demo-poster.png)](docs/assets/photopea-prompt-demo.mp4)
+
+一个全新的 DSH 子智能体读取[绘画简报](examples/photopea-prompt-brief.md)，编写了 36 图层的 Photopea 脚本，并通过 DeepWeb 画出 **Aurora Fjord Nocturne**。这段 55 秒的视频展示提示词、脚本、首次渲染、修订以及 12 个绘画阶段。
+
+[观看 MP4](docs/assets/photopea-prompt-demo.mp4) · [最终 PNG](docs/assets/photopea-aurora-fjord-v2.png) · [首次渲染](docs/assets/photopea-aurora-fjord-v2-first.png) · [过程记录](docs/PHOTOPEA_PROMPT_DEMO.md#second-prompt-run-aurora-fjord-nocturne-video)。
+
 ## 环境要求
 
 - DeepSeek Harness `0.3.0-rc.4`（声明 `engines.dsh: ^0.3.0-rc.4`）。

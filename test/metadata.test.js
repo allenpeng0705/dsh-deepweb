@@ -55,12 +55,18 @@ test('README language pair, native demo, and package entries stay linked without
   assert.doesNotMatch(chinese, /oasis/iu)
   assert.match(english, /docs\/assets\/photopea-native-painting\.png/u)
   assert.match(chinese, /docs\/assets\/photopea-native-painting\.png/u)
+  assert.match(english, /docs\/assets\/photopea-prompt-demo\.mp4/u)
+  assert.match(chinese, /docs\/assets\/photopea-prompt-demo\.mp4/u)
   assert.doesNotMatch(english, /Scripted Photopea demo|photopea-alpine-twilight\.png|photopea-aurora-fjord\.png/u)
   assert.doesNotMatch(chinese, /脚本化 Photopea 演示|photopea-alpine-twilight\.png|photopea-aurora-fjord\.png/u)
   assert.ok(manifest.files.includes('README.zh.md'))
   for (const asset of [
     'docs/assets/deepseek-logo.svg',
     'docs/assets/photopea-native-painting.png',
+    'docs/assets/photopea-prompt-demo.mp4',
+    'docs/assets/photopea-prompt-demo-poster.png',
+    'docs/assets/photopea-aurora-fjord-v2.png',
+    'docs/assets/photopea-aurora-fjord-v2-first.png',
   ]) {
     assert.ok((await readFile(path.join(root, asset))).length > 0, `${asset} exists`)
   }
