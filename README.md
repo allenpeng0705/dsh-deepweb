@@ -47,7 +47,7 @@ These are Oasis's published measurements, not a guarantee for every site. The st
 ## How it works
 
 1. `deepweb_browser` spawns a bridge child (`bridge-child.mjs`, Node with `--experimental-vm-modules`). The child calls `Oasis.launch()` with the plugin's request policy, then attaches the Playwright compatibility server to that same Oasis browser via `session.browser`. Playwright is the protocol/locator client; Oasis is the renderer and page model.
-2. The bridge exposes six native CDP methods (documented as `DeepWeb.*`; the engine namespace is `Oasis.*`) and the plugin implements its own fail-closed handle actions on top of the observed SDL. A second tool, `deepweb_native`, has two backends: the full 22-method native CDP server (`serve`) and an isolated Oasis SDK backend (`sdk`) with events, auth, network rules, watchers, frames, and runtime controls.
+2. The Playwright bridge exposes all 22 native CDP methods (documented as `DeepWeb.*`; the engine namespace is `Oasis.*`), and the plugin still implements its own fail-closed handle actions on top of the observed SDL. A second tool, `deepweb_native`, has two backends: the full 22-method native CDP server (`serve`) and an isolated Oasis SDK backend (`sdk`) with events, auth, network rules, watchers, frames, and runtime controls.
 3. `deepweb_print` runs a short-lived Oasis SDK worker for one-shot captures. `deepweb_markdown_pdf`, `deepweb_visual_diff`, and `deepweb_print` use VMPrint and local image/Markdown helpers.
 4. The DSH Host registers five tools and twelve runtime skills. Session state, revisions, downloads, and profiles are scoped per agent/session.
 
@@ -96,7 +96,7 @@ The full license is [OASIS_LICENSE.md](OASIS_LICENSE.md) (also installed at `nod
 | Tool | Function |
 | --- | --- |
 | `deepweb_browser` | Per-session browser control: SDL observation and find, revision-locked actions, screenshots, PDF, evaluation, Playwright scripts, and CDP. |
-| `deepweb_native` | Separate native session with two backends: `serve` for the full 22-method CDP surface (pen pressure, point clicks, grid captures) and `sdk` for Oasis 0.18 events, auth, network rules, watchers, frames, configuration, and dialogs. |
+| `deepweb_native` | Separate native session with two backends: `serve` for the full 22-method CDP surface (pen pressure, point clicks, grid captures) and `sdk` for Oasis SDK events, auth, network rules, watchers, frames, configuration, and dialogs. |
 | `deepweb_print` | One-shot capture from a URL or HTML to vector PDF, PNG, SDL, SDL JSON, or settled HTML. Supports paper/media controls, continuous output, and timeline PDFs. |
 | `deepweb_visual_diff` | Compare two workspace PNGs: changed-pixel metrics, bounding box, and optional transparent difference image. |
 | `deepweb_markdown_pdf` | Safe Markdown → print-friendly HTML → vector PDF with tables, code blocks, lists, and blockquotes. |
@@ -159,7 +159,7 @@ A fresh DSH subagent printed the complex Oasis Photopea study page to a **6-page
 - DeepSeek Harness `0.3.0-rc.4` (declared `engines.dsh: ^0.3.0-rc.4`).
 - Node.js **22.12+** (the engine supports Node 22/24/26).
 - Platform support: macOS Apple Silicon, Windows x64/ARM64, Linux x64/ARM64 headless. Linux has no native viewer.
-- Dependencies: `@oasiswww/browser@0.1.0-prealpha.18` (the Oasis browser engine), `@oasiswww/playwright@0.1.0-prealpha.18` (Playwright bridge), `playwright-core@1.66.1`, `@deepseek-ai/schemastery@3.20.1`, `pngjs@7.0.0`, `pixelmatch@8.0.0`, and `markdown-it@15.2.1`.
+- Dependencies: `@oasiswww/browser@0.1.0-prealpha.19` (the Oasis browser engine), `@oasiswww/playwright@0.1.0-prealpha.19` (Playwright bridge), `playwright-core@1.66.1`, `@deepseek-ai/schemastery@3.20.1`, `pngjs@7.0.0`, `pixelmatch@8.0.0`, and `markdown-it@15.2.1`.
 
 The plugin starts its own child processes with Node's `--experimental-vm-modules` flag, so the DSH Host does **not** need experimental flags or a modified `NODE_OPTIONS`. The engine also supports automatic fallback to an isolated worker when plain Node lacks the flag; the plugin does not rely on that fallback.
 
@@ -316,7 +316,7 @@ See `docs/PLAYWRIGHT.md` for a dedicated automation guide.
 return await cdp.send('DeepWeb.observeSpatialScene', { mode: 'viewport', includeSnapshot: true })
 ```
 
-The bridge exposes six native CDP methods (documented as `DeepWeb.*`; the engine namespace is `Oasis.*`): `DeepWeb.observeSpatialScene`, `DeepWeb.diffSpatialScene`, `DeepWeb.resolveSceneHandle`, `DeepWeb.back`, `DeepWeb.forward`, and `DeepWeb.listDownloads`. The native CDP server exposes the larger 22-method surface but lacks `Runtime.*`/`DOM.*`. This six-method note is about native spatial CDP commands, not Playwright compatibility.
+The Playwright bridge now exposes all 22 native CDP methods (documented as `DeepWeb.*`; the engine namespace is `Oasis.*`), including `DeepWeb.observeSpatialScene`, `DeepWeb.diffSpatialScene`, `DeepWeb.findInScene`, `DeepWeb.clickHandle`, `DeepWeb.strokeBatch`, and `DeepWeb.captureViewportImage`. Standard Playwright page APIs and standard CDP domains are also available. The plugin's own fail-closed handle actions remain the default for SDL work; `deepweb_native` offers the serve and sdk backends for higher-level native features. `deepweb_browser action=cdp` still blocks `Oasis.setDownloadBehavior` to keep downloads workspace-scoped.
 
 The plugin blocks creating additional pages/contexts and redirecting downloads through the escape hatch, because those paths would bypass the request policy or workspace guard. Use the current policy-controlled page and the plugin's `screenshot`/`pdf` actions.
 
@@ -421,7 +421,7 @@ Default configuration values:
 - The plugin's path guard prevents output paths from leaving the workspace unless configured. Playwright runs with Host permissions and can read files through its own APIs; use only trusted scripts. The Playwright escape hatch is restricted from creating new pages/contexts or changing download behavior.
 - The bundled browser engine is not a Chrome replacement yet: no Chromium, WebKit, or Gecko; pre-alpha gaps include WebGL, WebRTC, editing coverage, media codecs, extensions, DRM, and some anti-bot sites. It is not full web-platform parity.
 - Oasis, the bundled browser engine, is proprietary pre-1.0 software governed by the Oasis Pre-1.0 Free Preview License; see [Oasis license](OASIS_LICENSE.md).
-- The verified engine and bridge versions are `0.1.0-prealpha.18` and `0.1.0-prealpha.18` (pinned in `package.json`). The bridge child pins the browser version and attaches Playwright through a prealpha runtime `session.browser` object; re-verify that attachment after upgrading the engine.
+- The verified engine and bridge versions are `0.1.0-prealpha.19` and `0.1.0-prealpha.19` (pinned in `package.json`). The bridge child pins the browser version and attaches Playwright through a prealpha runtime `session.browser` object; re-verify that attachment after upgrading the engine.
 
 ## Testing
 
@@ -465,7 +465,7 @@ The verification record also includes the native 583-stroke Photopea painting (n
 - `docs/PHOTOPEA_NATIVE_PAINTING.md` — native Photopea painting process and artifacts.
 - `docs/ARCHITECTURE.md` — process model, observation/control flow, safety controls, and design notes.
 - `docs/VERIFICATION.md` — automated and live verification record.
-- `docs/OASIS_DEV_GUIDE_REVIEW.md` — Oasis 0.18 developer-guide review and upgrade roadmap.
+- `docs/OASIS_DEV_GUIDE_REVIEW.md` — Oasis 0.18/0.19 developer-guide review and upgrade roadmap.
 - `docs/OASIS_SDK_BACKEND.md` — SDK native backend architecture, action mapping, and safety boundaries.
 - `examples/photopea-native-prompt-brief.md` — native painting brief.
 - `examples/photopea-native-painting-report.md` — native painting methods, stroke tally, and verification.

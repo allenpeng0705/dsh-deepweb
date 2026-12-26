@@ -4,7 +4,7 @@ This document records the design and implementation of the second backend for `d
 
 ## Goal
 
-Keep the existing `serve` backend for CDP-only capabilities while adding an isolated Oasis SDK backend for the capabilities introduced in Oasis `0.1.0-prealpha.18`: event streams, reactive watchers, auth portability, frame control, runtime configuration, dialogs, and network rules.
+Keep the existing `serve` backend for CDP-only capabilities while adding an isolated Oasis SDK backend for the capabilities introduced in Oasis 0.18 and current in 0.19: event streams, reactive watchers, auth portability, frame control, runtime configuration, dialogs, and network rules.
 
 The session backend is fixed for the lifetime of the session. Switching backends requires closing the session and launching a new one.
 
@@ -26,7 +26,7 @@ The SDK child is deliberately separate from the Playwright bridge child:
 
 - the SDK backend runs Oasis in `executionMode: "isolated"`, so the browser worker is a separate process;
 - the Playwright bridge depends on in-process `session.browser` and therefore remains in `bridge-child.mjs` with `--experimental-vm-modules`;
-- the Playwright bridge still exposes only six native `Oasis.*` methods. `deepweb_native` remains the full native surface.
+- the Playwright bridge now exposes all 22 native `Oasis.*` methods in 0.19; `deepweb_native` remains the higher-level serve/sdk native tool and the SDK-only feature surface.
 
 ## Backend selection
 
@@ -134,4 +134,4 @@ Watchers are record-only in this milestone: they emit `watcher` events and do no
 - reactive watcher appear events and lifecycle;
 - serve-only native methods returning a clear SDK backend error.
 
-The existing 44 tests continue to run against the `serve` backend, and the three new SDK tests raise the total to 47 tests.
+The existing 44 tests continue to run against the `serve` backend, the three new SDK tests raise the total to 47, and the bridge 22-method regression test brings the total to 48 tests.

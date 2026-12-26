@@ -20,7 +20,7 @@ Live checks after reinstalling the renamed bundle:
 
 ## Automated tests
 
-`npm test` passed **47/47** tests (0 failed, about 53 s). The suite uses real browser subprocesses and covers:
+`npm test` passed **48/48** tests (0 failed, about 56 s). The suite uses real browser subprocesses and covers:
 
 - SDL `observe`/`find`/`diff`, compact nodes, geometry filters, revision policies, and fail-closed handle validation.
 - `click`, `type`, `fill`, `press`, `hover`, `select`, `drag`, `scroll`, `scroll_to`, `wait`, navigation, downloads, and multi-field editing.
@@ -33,7 +33,7 @@ Live checks after reinstalling the renamed bundle:
 
 ## Environment
 
-- Browser engine: `0.1.0-prealpha.18` (pinned in `package.json`)
-- Playwright bridge: `0.1.0-prealpha.18` (pinned in `package.json`)
+- Browser engine: `0.1.0-prealpha.19` (pinned in `package.json`)
+- Playwright bridge: `0.1.0-prealpha.19` (pinned in `package.json`)
 - Node.js `>=22.12`; the Playwright bridge and print workers use `--experimental-vm-modules`, while the SDK native child runs plain Node and Oasis in `executionMode: "isolated"`. The DSH Host needs no flags.
 - The old brand logo image files were removed from the repository.

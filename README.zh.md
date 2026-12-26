@@ -47,7 +47,7 @@ Oasis 的 [Photopea 研究](https://www.oasiswww.com/spatial/photopea/) 在 Oasi
 ## 实现原理
 
 1. `deepweb_browser` 启动桥接子进程（`bridge-child.mjs`，带 `--experimental-vm-modules` 的 Node）。子进程用插件的请求策略调用 `Oasis.launch()`，然后通过 `session.browser` 把 Playwright 兼容服务器挂接到同一个 Oasis 浏览器。Playwright 是协议/定位器客户端；Oasis 是渲染器和页面模型。
-2. 桥接层暴露六个原生 CDP 方法（文档中使用 `DeepWeb.*`；引擎命名空间为 `Oasis.*`），插件在观察到的 SDL 之上实现自己的失败关闭句柄操作。另一个工具 `deepweb_native` 有两种后端：完整的 22 方法原生 CDP 服务器（`serve`）和隔离的 Oasis SDK 后端（`sdk`），后者提供事件、认证、网络规则、watcher、frame 和运行时控制。
+2. Playwright 桥接层暴露全部 22 个原生 CDP 方法（文档中使用 `DeepWeb.*`；引擎命名空间为 `Oasis.*`），插件仍在观察到的 SDL 之上实现自己的失败关闭句柄操作。另一个工具 `deepweb_native` 有两种后端：完整的 22 方法原生 CDP 服务器（`serve`）和隔离的 Oasis SDK 后端（`sdk`），后者提供事件、认证、网络规则、watcher、frame 和运行时控制。
 3. `deepweb_print` 为一次性捕获运行短生命周期 Oasis SDK worker。`deepweb_markdown_pdf`、`deepweb_visual_diff` 和 `deepweb_print` 使用 VMPrint 与本地图像/Markdown 辅助函数。
 4. DSH Host 注册五个工具和十二个运行时技能。会话状态、修订号、下载和配置文件按 agent/session 隔离。
 
@@ -96,7 +96,7 @@ Pre-1.0 许可证在 0.x 期间对所有人免费（$0），包括个人开发�
 | 工具 | 功能 |
 | --- | --- |
 | `deepweb_browser` | 会话级浏览器控制：SDL 观察和查找、修订号锁定操作、截图、PDF、页面求值、Playwright 脚本和 CDP。 |
-| `deepweb_native` | 独立的原生会话，两种后端：`serve` 提供完整的 22 方法 CDP 接口（压感笔触、点按点击、网格截图）；`sdk` 提供 Oasis 0.18 事件、认证、网络规则、watcher、frame、配置和对话框。 |
+| `deepweb_native` | 独立的原生会话，两种后端：`serve` 提供完整的 22 方法 CDP 接口（压感笔触、点按点击、网格截图）；`sdk` 提供 Oasis SDK 事件、认证、网络规则、watcher、frame、配置和对话框。 |
 | `deepweb_print` | 从 URL 或 HTML 一次性输出矢量 PDF、PNG、SDL、SDL JSON 或稳定后的 HTML；支持纸张/媒体控制、连续输出和时间线 PDF。 |
 | `deepweb_visual_diff` | 比较两个工作区 PNG：变更像素指标、边界框，并可选输出透明差异图。 |
 | `deepweb_markdown_pdf` | 安全地将 Markdown → 打印友好 HTML → 矢量 PDF，支持表格、代码块、列表和引用。 |
@@ -161,7 +161,7 @@ https://github.com/user-attachments/assets/3b7d0f45-e7f1-4472-a460-29f2ab6281fe
 - DeepSeek Harness `0.3.0-rc.4`（声明 `engines.dsh: ^0.3.0-rc.4`）。
 - Node.js **22.12+**（引擎支持 Node 22/24/26）。
 - 平台支持：macOS Apple Silicon、Windows x64/ARM64、Linux x64/ARM64 无头环境。Linux 没有原生查看器。
-- 依赖：`@oasiswww/browser@0.1.0-prealpha.18`（Oasis 浏览器引擎）、`@oasiswww/playwright@0.1.0-prealpha.18`（Playwright 桥接层）、`playwright-core@1.66.1`、`@deepseek-ai/schemastery@3.20.1`、`pngjs@7.0.0`、`pixelmatch@8.0.0` 和 `markdown-it@15.2.1`。
+- 依赖：`@oasiswww/browser@0.1.0-prealpha.19`（Oasis 浏览器引擎）、`@oasiswww/playwright@0.1.0-prealpha.19`（Playwright 桥接层）、`playwright-core@1.66.1`、`@deepseek-ai/schemastery@3.20.1`、`pngjs@7.0.0`、`pixelmatch@8.0.0` 和 `markdown-it@15.2.1`。
 
 插件会使用 Node 的 `--experimental-vm-modules` 标志启动自己的子进程，因此 DSH Host **不需要**以实验性标志重启，也不需要修改 `NODE_OPTIONS`。引擎在普通 Node 缺少该标志时也支持自动回退到隔离 worker；插件不依赖这一回退。
 
@@ -318,7 +318,7 @@ deepweb_browser action=playwright options={file:"tests/login.playwright.js"}
 return await cdp.send('DeepWeb.observeSpatialScene', { mode: 'viewport', includeSnapshot: true })
 ```
 
-该桥接层暴露六个原生 CDP 方法（文档中使用 `DeepWeb.*`；引擎命名空间为 `Oasis.*`）：`DeepWeb.observeSpatialScene`、`DeepWeb.diffSpatialScene`、`DeepWeb.resolveSceneHandle`、`DeepWeb.back`、`DeepWeb.forward` 和 `DeepWeb.listDownloads`。原生 CDP 服务器提供更大的 22 方法接口，但缺少 `Runtime.*`/`DOM.*`。这条六方法说明针对原生空间 CDP 命令，而非 Playwright 兼容性。
+该 Playwright 桥接层现在暴露全部 22 个原生 CDP 方法（文档中使用 `DeepWeb.*`；引擎命名空间为 `Oasis.*`），包括 `DeepWeb.observeSpatialScene`、`DeepWeb.diffSpatialScene`、`DeepWeb.findInScene`、`DeepWeb.clickHandle`、`DeepWeb.strokeBatch` 和 `DeepWeb.captureViewportImage`。标准 Playwright 页面 API 和标准 CDP 域也可用。插件自身的失败关闭句柄操作仍是 SDL 工作流的默认路径；`deepweb_native` 提供 serve 和 sdk 两种后端用于更高层原生能力。`deepweb_browser action=cdp` 仍会阻止 `Oasis.setDownloadBehavior`，以保持下载受工作区约束。
 
 插件会阻止通过逃生通道创建额外页面/上下文以及重定向下载，因为这些路径会绕过请求策略或工作区防护。请使用当前受策略控制的页面，以及插件的 `screenshot`/`pdf` 操作。
 
@@ -427,7 +427,7 @@ deepweb_markdown_pdf markdown="# Review\n\n| Item | Status |\n| --- | --- |\n| T
 - 除非另行配置，插件的路径防护会阻止输出路径离开工作区。Playwright 以 Host 权限运行，可通过其自身 API 读取文件；请仅使用可信脚本。Playwright 逃生通道在创建新页面/上下文或更改下载行为方面受到限制。
 - 捆绑的浏览器引擎尚未成为 Chrome 的替代品：它不使用 Chromium、WebKit 或 Gecko；Pre-Alpha 阶段的缺口包括 WebGL、WebRTC、编辑覆盖范围、媒体编解码器、扩展、DRM 以及部分反机器人网站。它尚未达到完整的 Web 平台同等能力。
 - 捆绑的 Oasis 浏览器引擎是专有的 Pre-1.0 软件，受 Oasis Pre-1.0 Free Preview License 约束；详见 [Oasis 许可证](OASIS_LICENSE.md)。
-- 此处验证的引擎与桥接层版本为 `0.1.0-prealpha.18` 和 `0.1.0-prealpha.18`（均固定在 `package.json` 中）。桥接层子进程固定浏览器版本，并通过 Pre-Alpha 运行时的 `session.browser` 对象挂接 Playwright；升级引擎后请重新验证这一挂接方式。
+- 此处验证的引擎与桥接层版本为 `0.1.0-prealpha.19` 和 `0.1.0-prealpha.19`（均固定在 `package.json` 中）。桥接层子进程固定浏览器版本，并通过 Pre-Alpha 运行时的 `session.browser` 对象挂接 Playwright；升级引擎后请重新验证这一挂接方式。
 
 ## 测试
 
@@ -471,7 +471,7 @@ npm test
 - `docs/PHOTOPEA_NATIVE_PAINTING.md` — 原生 Photopea 绘画过程与产物。
 - `docs/ARCHITECTURE.md` — 进程模型、观察/控制流程、安全控制与设计说明。
 - `docs/VERIFICATION.md` — 自动化与实际环境验证记录。
-- `docs/OASIS_DEV_GUIDE_REVIEW.md` — Oasis 0.18 开发者指南审查与升级路线图。
+- `docs/OASIS_DEV_GUIDE_REVIEW.md` — Oasis 0.18/0.19 开发者指南审查与升级路线图。
 - `docs/OASIS_SDK_BACKEND.md` — SDK 原生后端架构、操作映射与安全边界。
 - `examples/photopea-native-prompt-brief.md` — 原生绘画简报。
 - `examples/photopea-native-painting-report.md` — 原生绘画方法、笔触统计与验证。

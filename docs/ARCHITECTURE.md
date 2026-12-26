@@ -7,7 +7,7 @@
 | Surface | What it provides |
 | --- | --- |
 | `deepweb_browser` | Per-agent, per-session page control: SDL `observe`/`find`/`diff`, revision-locked actions, screenshots, PDF, evaluation, Playwright scripts, and standard CDP. |
-| `deepweb_native` | A separate native session with two backends: `serve` for the complete 22-method `DeepWeb.*` CDP surface (stroke/strokeBatch, clickPoint, gridded capture, native find/diff/fill, file inputs, downloads) and `sdk` for isolated Oasis 0.18 events, auth, network rules, watchers, frames, configuration, and dialogs. |
+| `deepweb_native` | A separate native session with two backends: `serve` for the complete 22-method `DeepWeb.*` CDP surface (stroke/strokeBatch, clickPoint, gridded capture, native find/diff/fill, file inputs, downloads) and `sdk` for isolated Oasis SDK events, auth, network rules, watchers, frames, configuration, and dialogs. |
 | `deepweb_print` | One-shot capture of a URL or HTML as vector PDF, PNG, SDL, SDL JSON, or settled HTML. |
 | `deepweb_visual_diff` | Pixel comparison of two workspace PNGs with changed pixels, bounds, and an optional diff image. |
 | `deepweb_markdown_pdf` | Safe Markdown → print-friendly HTML → vector PDF. |
@@ -21,7 +21,7 @@ Handles are revision-bound. The default `revisionPolicy: "strict"` requires the 
 
 SDL `[x,y wxh]` values are normalized to 0–100. They are for reasoning about layout, not for synthetic click coordinates. Use interactive actions with `@eN` handles; use `cssRect`/`viewportRect` from `find` for exact pixels.
 
-The Playwright compatibility bridge exposes six native `DeepWeb.*` CDP methods: `DeepWeb.observeSpatialScene`, `DeepWeb.diffSpatialScene`, `DeepWeb.resolveSceneHandle`, `DeepWeb.back`, `DeepWeb.forward`, and `DeepWeb.listDownloads`. The plugin implements `find` over structured snapshot nodes and performs handle actions through the resolved DOM target. For the remaining native methods, use `deepweb_native`; the `serve` backend has all 22, and the `sdk` backend covers most methods plus the SDK-only actions.
+The Playwright compatibility bridge in Oasis 0.19 exposes all 22 native `DeepWeb.*` CDP methods, including `DeepWeb.strokeBatch` and `DeepWeb.captureViewportImage`. The plugin still implements its own `find` over structured snapshot nodes and performs handle actions through the resolved DOM target; `deepweb_native` offers the serve and sdk backends for higher-level native features.
 
 ## Session and process model
 
@@ -49,7 +49,7 @@ VMPrint turns live pages, HTML, or Markdown into vector PDF and PNG output insid
 ## Known constraints
 
 - The bundled browser engine is pre-alpha. It is not a drop-in Chrome replacement; unsupported or partial areas include WebGL, WebRTC, editing coverage, media codecs, extensions, DRM, and some anti-bot sites.
-- The Playwright bridge exposes six native spatial CDP methods; the full 22-method surface requires `deepweb_native` `serve`. The `sdk` backend adds events, auth, network rules, watchers, frames, configuration, and dialogs.
+- The Playwright bridge in Oasis 0.19 exposes all 22 native spatial CDP methods. `deepweb_native` still provides the higher-level serve and sdk backends; the `sdk` backend adds events, auth, network rules, watchers, frames, configuration, and dialogs.
 - `deepweb_browser` and `deepweb_native` sessions cannot exchange handles or revisions.
 - Some fixed-position dialog children can resolve to the dialog container as the pointer target. Prefer in-flow UI, `eval`, or a handoff when this occurs.
 - A timed-out `eval`/Playwright script can still finish in the page. Wait for settlement or close the session.

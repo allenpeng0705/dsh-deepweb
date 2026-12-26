@@ -121,7 +121,7 @@ deepweb_browser action=downloads
 | Gridded canvas crops | `deepweb_native action=capture` with `grid`; or `screenshot` handle crops |
 | `DeepWeb.setDownloadBehavior` | `deepweb_native` `DeepWeb.setDownloadBehavior` (workspace path); Playwright bridge blocks it |
 
-The official skill's `DeepWeb.clickPoint`, `DeepWeb.fillForm`, `DeepWeb.selectOption`, `DeepWeb.stroke`, `DeepWeb.strokeBatch`, and `DeepWeb.captureViewportImage` are native DeepWeb 22-method CDP APIs. The Playwright bridge exposes six native `DeepWeb.*` methods and implements the everyday actions through its own fail-closed handlers; use `deepweb_native` for the remaining native methods.
+The official skill's `DeepWeb.clickPoint`, `DeepWeb.fillForm`, `DeepWeb.selectOption`, `DeepWeb.stroke`, `DeepWeb.strokeBatch`, and `DeepWeb.captureViewportImage` are native DeepWeb 22-method CDP APIs. The Oasis 0.19 Playwright bridge exposes all 22 methods; `deepweb_native` remains the higher-level pen-painting and backend-selection path.
 
 ## Known DeepWeb pre-alpha traps
 

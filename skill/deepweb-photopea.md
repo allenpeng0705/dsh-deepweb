@@ -110,9 +110,9 @@ Click `Layer` → `Layer Style` → `Drop Shadow`, then click `OK`. Use clicks f
 
 ## Canvas painting
 
-This plugin's Playwright bridge exposes only six native `DeepWeb.*` CDP methods; `DeepWeb.stroke` and `DeepWeb.strokeBatch` are not available through the `deepweb_browser` actions. For simple mouse strokes, use `playwright` with `page.mouse.move/down/up`. For W3C pen-pressure painting, use the separate `deepweb_native` tool (native 22-method CDP); the installed SDK alone does not expose `strokeBatch`.
+The 0.19 Playwright bridge exposes all 22 native `DeepWeb.*` CDP methods, including `DeepWeb.stroke` and `DeepWeb.strokeBatch` through `deepweb_browser action=cdp`. For simple mouse strokes, use `playwright` with `page.mouse.move/down/up`. For W3C pen-pressure painting, the separate `deepweb_native` tool (`serve` backend) remains the higher-level recipe.
 
-`DeepWeb.captureViewportImage` with a `grid` overlay is also not exposed through the Playwright bridge; use `deepweb_native action=capture` for it, or `screenshot` handle crops and `fullDocument` views for visual QA.
+`DeepWeb.captureViewportImage` with a `grid` overlay is available through the 0.19 Playwright bridge via `deepweb_browser action=cdp`, or through `deepweb_native action=capture`.
 
 ## Scripted painting demo
 

@@ -31,8 +31,8 @@
   },
   "dependencies": {
     "@deepseek-ai/schemastery": "3.20.1",
-    "@oasiswww/browser": "0.1.0-prealpha.18",
-    "@oasiswww/playwright": "0.1.0-prealpha.18",
+    "@oasiswww/browser": "0.1.0-prealpha.19",
+    "@oasiswww/playwright": "0.1.0-prealpha.19",
     "markdown-it": "15.2.1",
     "pixelmatch": "8.0.0",
     "playwright-core": "1.66.1",

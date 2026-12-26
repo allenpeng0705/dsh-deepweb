@@ -78,7 +78,7 @@ This bundle exposes the Playwright API through a policy-controlled session; it d
 
 ## Limits
 
-- The bridge exposes six native `DeepWeb.*` CDP methods: `DeepWeb.observeSpatialScene`, `DeepWeb.diffSpatialScene`, `DeepWeb.resolveSceneHandle`, `DeepWeb.back`, `DeepWeb.forward`, and `DeepWeb.listDownloads`. Standard Playwright page APIs and standard CDP domains are available.
+- The Oasis 0.19 bridge exposes all 22 native `DeepWeb.*` CDP methods, including `DeepWeb.strokeBatch`, `DeepWeb.findInScene`, and `DeepWeb.captureViewportImage`. Standard Playwright page APIs and standard CDP domains are available.
 - Creating additional pages/contexts and changing download behavior through the escape hatch are blocked because they would bypass the request policy or workspace guard.
 - Timeouts stop waiting but do not forcibly cancel already-running page code. The plugin blocks subsequent page actions while a timed-out script is in flight; close the session if needed.
 - DeepWeb is pre-alpha; some sites and browser features are not Chrome-compatible.

@@ -4,6 +4,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { BridgeBrowserSession } from '../lib/browser.js'
+import { NATIVE_METHODS } from '../lib/native-methods.js'
 
 const CONFIG = {
   defaultViewport: { width: 900, height: 600 },
@@ -149,4 +150,70 @@ test('DeepWeb browser rejects offscreen handle actions until the target is scrol
   result = await session.execute('click', { handle, revision })
   assert.equal(result.ok, false)
   assert.equal(result.reason, 'not-visible')
+})
+
+test('Playwright bridge dispatches all 22 Oasis methods and runs strokeBatch and grid capture', async t => {
+  const { session } = await createSession(t)
+  const html = `<!doctype html><title>Bridge Native</title>
+    <style>#c{display:block;width:300px;height:150px}</style>
+    <canvas id="c" width="300" height="150"></canvas>
+    <div id="log">none</div><div id="pressure">0</div>
+    <script>
+      const c = document.getElementById('c'), log = document.getElementById('log'), pressure = document.getElementById('pressure')
+      let n = 0, max = 0
+      for (const type of ['pointerdown', 'pointermove', 'pointerup']) c.addEventListener(type, event => {
+        n += 1
+        if (event.pressure > max) max = event.pressure
+        log.textContent = type + ':' + event.pointerType + ':' + n
+        pressure.textContent = max.toFixed(2)
+      })
+    </script>`
+  let result = await session.execute('open', { html })
+  assert.equal(result.ok, true)
+
+  result = await session.execute('cdp', { options: { method: 'Oasis.findInScene', params: { kind: 'CANVAS' } } })
+  assert.equal(result.ok, true)
+  const canvas = result.result.matches[0]
+  assert.ok(canvas)
+  result = await session.execute('cdp', {
+    options: {
+      method: 'Oasis.strokeBatch',
+      params: {
+        handle: canvas.handle,
+        revision: result.result.revision,
+        defaults: { pointerType: 'pen', curve: 'catmull-rom', pressureProfile: 'taper-both', spacingPx: 4 },
+        actions: [{ type: 'stroke', points: [{ x: 20, y: 50 }, { x: 50, y: 30 }, { x: 80, y: 50 }] }],
+      },
+    },
+  })
+  assert.equal(result.ok, true, result.text)
+  assert.equal(result.result.ok, true)
+  const strokeRevision = result.result.revision
+  result = await session.execute('eval', { options: { expression: 'document.getElementById("log").textContent + " / " + document.getElementById("pressure").textContent' } })
+  assert.match(result.text, /pointerup:pen/u)
+  const pressure = Number(result.text.match(/pointerup:pen:\d+ \/ ([0-9.]+)/u)?.[1] ?? 0)
+  assert.ok(pressure > 0)
+
+  result = await session.execute('cdp', {
+    options: {
+      method: 'Oasis.captureViewportImage',
+      params: { handle: canvas.handle, revision: strokeRevision, grid: '10x10', scale: 0.5 },
+    },
+  })
+  assert.equal(result.ok, true, result.text)
+  assert.ok(result.result.width > 0)
+  assert.ok(result.result.height > 0)
+
+  for (const method of NATIVE_METHODS) {
+    result = await session.execute('cdp', { options: { method: `Oasis.${method}`, params: {} } })
+    if (method === 'setDownloadBehavior') {
+      assert.equal(result.ok, false)
+      assert.equal(result.reason, 'blocked-cdp-method')
+    } else {
+      assert.doesNotMatch(String(result.text ?? ''), /wasn't found/u, `${method} should be dispatched by the bridge`)
+    }
+  }
+
+  result = await session.execute('close', {})
+  assert.equal(result.ok, true)
 })

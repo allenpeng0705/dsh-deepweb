@@ -4,13 +4,13 @@ Reviewed: 2026-12-26
 
 This review covers the [Oasis Developer Guide](https://www.oasiswww.com/guide/) and the linked material needed to evaluate integration with DeepWeb: the six guide chapters, [Glossary](https://www.oasiswww.com/glossary/), [TypeScript Library](https://www.oasiswww.com/library/), [Spatial Protocol](https://www.oasiswww.com/spatial/protocol/), [License](https://www.oasiswww.com/license/), [Get Started](https://www.oasiswww.com/start/), [Downloads](https://www.oasiswww.com/downloads/), [Deep Tech Archive](https://www.oasiswww.com/docs/), the linked `SKILL.md` files, and the TypeScript example bundle.
 
-The review began on `@oasiswww/browser@0.1.0-prealpha.15` and `@oasiswww/playwright@0.1.0-prealpha.13`; the plugin is now upgraded to `0.1.0-prealpha.18` for both packages. I inspected the 0.18 types and implementation and ran temporary compatibility tests against the bridge.
+The review began on `@oasiswww/browser@0.1.0-prealpha.15` and `@oasiswww/playwright@0.1.0-prealpha.13`; the plugin is now upgraded to `0.1.0-prealpha.19` for both packages. I inspected the 0.18/0.19 types and implementation and ran compatibility tests against the bridge.
 
 Implementation status: the upgrade, license update, and SDK native backend are complete. See [OASIS_SDK_BACKEND.md](OASIS_SDK_BACKEND.md) for the architecture, action mapping, and verification record.
 
 ## Bottom line
 
-Oasis 0.18 is a substantial capability jump:
+Oasis 0.18/0.19 is a substantial capability jump:
 
 - reactive `Oasis.run()` / `Oasis.open()` with zero-polling element and iframe watchers;
 - a real session event stream (`console`, `pageerror`, network, `dialog`, navigation, `ready`, `changed`);
@@ -21,11 +21,11 @@ Oasis 0.18 is a substantial capability jump:
 - a first-party 24-tool stdio MCP server;
 - a new **Oasis Pre-1.0 Free Preview License**.
 
-The upgrade is technically feasible: the current `bridge-child.mjs` and Playwright bridge worked against 0.18 in a temporary harness (navigation, title, locator text, and click all passed). The highest-value DeepWeb additions are **event/network/console capture, cookies/storageState, frames, and dialog/runtime controls**. The MCP server is useful as an optional companion, but it creates a separate session and would duplicate many DeepWeb tools.
+The 0.19 upgrade is in place: `bridge-child.mjs` and the Playwright bridge work with 0.19, including all 22 native CDP methods. The highest-value DeepWeb additions are **event/network/console capture, cookies/storageState, frames, and dialog/runtime controls**. The MCP server is useful as an optional companion, but it creates a separate session and would duplicate many DeepWeb tools.
 
 Three constraints must be handled first:
 
-1. **The guide's Playwright matrix overstates native-method coverage.** The 0.18 Playwright bridge still dispatches only six `Oasis.*` methods at runtime; `Oasis.strokeBatch` returns `'Oasis.strokeBatch' wasn't found`. Keep `deepweb_native` for the full 22-method surface.
+1. **Playwright bridge coverage is now complete (resolved in 0.19).** The 0.18 bridge dispatched only six `Oasis.*` methods, so `Oasis.strokeBatch` returned `'Oasis.strokeBatch' wasn't found`. Oasis 0.19 dispatches all 22 through `newCDPSession(page)`. Our regression test covers `findInScene`, `strokeBatch`, grid capture, and all 22 method dispatches. `deepweb_native` remains the higher-level serve/sdk native tool.
 2. **Our Playwright bridge depends on in-process `session.browser`.** Oasis exposes `.browser`/`.page` only in `executionMode: "in-process"`; our child runs with `--experimental-vm-modules`, so this currently works. Do not switch the bridge child to the new zero-flag isolated worker path without refactoring the bridge.
 3. **The license changed.** The guide and `/license/` now use the **Oasis Pre-1.0 Free Preview License**, not the Pre-Alpha Proprietary Evaluation & Binary License currently recorded in `OASIS_LICENSE.md` and the README.
 
@@ -42,7 +42,7 @@ Three constraints must be handled first:
 
 Also reviewed: [Glossary](https://www.oasiswww.com/glossary/), [TypeScript Library](https://www.oasiswww.com/library/), [Spatial Protocol](https://www.oasiswww.com/spatial/protocol/), [License](https://www.oasiswww.com/license/), [Get Started](https://www.oasiswww.com/start/), [Downloads](https://www.oasiswww.com/downloads/), [Deep Tech Archive](https://www.oasiswww.com/docs/), and the linked [browser skill](https://www.oasiswww.com/skills/oasis-browser/SKILL.md) and [Photopea skill](https://www.oasiswww.com/skills/oasis-photopea/SKILL.md).
 
-## Oasis 0.18 API inventory
+## Oasis 0.18/0.19 API inventory
 
 ### Session events
 
@@ -88,10 +88,10 @@ It also exposes the `oasis://scene/current` resource.
 
 ## Current DeepWeb coverage and gaps
 
-| Capability | Current DeepWeb | New Oasis 0.18 surface | Recommendation |
+| Capability | Current DeepWeb | New Oasis 0.18/0.19 surface | Recommendation |
 | --- | --- | --- | --- |
 | SDL observe/find/diff and revision actions | Strong, first-class | Unchanged plus reactive helpers | Keep |
-| Full native 22-method CDP | `deepweb_native` | Unchanged | Keep; Playwright bridge still exposes only six |
+| Full native 22-method CDP | `deepweb_native` | Oasis 0.19 bridge now exposes all 22 | Keep; bridge coverage verified |
 | Console/pageerror capture | No first-class action; possible through Playwright escape hatch | `on('console')`, `on('pageerror')`, `onConsole`/`onError` handlers | Add `events`/`logs` |
 | Network request/response/failure capture | No first-class action | `on('request'|'response'|'requestfailed')` | Add `network` action |
 | Dialog handling | No first-class action | `setDialogHandler`, `dialog` event | Add dialog action |
@@ -104,15 +104,15 @@ It also exposes the `oasis://scene/current` resource.
 | Pools and crash isolation | Per-session child process | `createPool`, isolated workers, `callTimeoutMs` | Evaluate for high-concurrency, non-Playwright work |
 | MCP server | None | 24-tool stdio server | Add an optional MCP bundle; do not replace core tools |
 | Zero-flag Node execution | Bridge child uses `--experimental-vm-modules` | `executionMode: 'auto'` / isolated | Keep flag for bridge; document the constraint |
-| Playwright bridge | Upgraded to `@oasiswww/playwright@0.1.0-prealpha.18`; six native methods | 0.18 public API changed; runtime still has legacy bridge export | Upgraded + integration test; keep `deepweb_native` |
+| Playwright bridge | Upgraded to `@oasiswww/playwright@0.1.0-prealpha.19`; all 22 native methods verified | 0.19 fixed the 0.18 six-method limit | Upgraded + regression test; keep `deepweb_native` for SDK features |
 | License | Pre-Alpha Proprietary Evaluation & Binary License | Oasis Pre-1.0 Free Preview License | Update `OASIS_LICENSE.md` and README |
 
 ## What was validated
 
-- **Bridge compatibility:** a temporary copy of `bridge-child.mjs` using `@oasiswww/browser@0.18` and `@oasiswww/playwright@0.18` attached to Playwright; `page.goto`, title, locator text, and click all passed. This used the runtime-exported `startPlaywrightCdpServer` and the in-process `session.browser`.
+- **Bridge compatibility:** the current `bridge-child.mjs` with `@oasiswww/browser@0.19` and `@oasiswww/playwright@0.19` attaches to Playwright; `page.goto`, title, locator text, and click all passed. This uses the runtime-exported `startPlaywrightCdpServer` and the in-process `session.browser`.
 - **Event stream:** a local page produced `dialog`, `ready`, `console`, and `changed` events. `console`/`dialog` payloads and `accept()` worked.
 - **Reactive API:** the official `06-reactive-watch.ts` example ran successfully against 0.18, including automatic modal dismissal, CSS watcher, click, and `page.done()`.
-- **Playwright native-method limit:** `Oasis.observeSpatialScene` worked through `newCDPSession(page)`, but `Oasis.strokeBatch` returned `'Oasis.strokeBatch' wasn't found`. The published 0.18 bridge source dispatches only the same six native methods as 0.13.
+- **Playwright native-method coverage (resolved in 0.19):** the 0.18 bridge dispatched only six native methods, and `Oasis.strokeBatch` returned `'Oasis.strokeBatch' wasn't found`. In 0.19 all 22 methods dispatch through `newCDPSession(page)`, and `Oasis.strokeBatch` now dispatches pen pointer events. The regression test is in `test/browser.test.js`.
 - **In-process requirement:** the 0.18 implementation throws when `.browser`/`.page` is accessed outside `executionMode: 'in-process'`. Our bridge child is in-process because it is started with `--experimental-vm-modules`.
 - **MCP source:** the 0.18 package defines the 24 tools listed above. A full stdio handshake was not completed in this review; source inspection was used for the tool inventory.
 
@@ -120,11 +120,11 @@ It also exposes the `oasis://scene/current` resource.
 
 ### P0 — required before upgrading
 
-1. Update `@oasiswww/browser` and `@oasiswww/playwright` to `0.1.0-prealpha.18` (and the lockfile/native packages).
-2. Add an integration test for the bridge child with 0.18. The current temporary test is the template.
+1. Update `@oasiswww/browser` and `@oasiswww/playwright` to `0.1.0-prealpha.19` (and the lockfile/native packages).
+2. Add an integration test for the bridge child with 0.19.
 3. Keep `--experimental-vm-modules` and in-process execution for the bridge. Do not switch the bridge child to `executionMode: 'isolated'` without replacing `session.browser` and the legacy bridge hook.
 4. Update `OASIS_LICENSE.md`, the README license section, and any package metadata from the old Pre-Alpha Evaluation License to the **Oasis Pre-1.0 Free Preview License**.
-5. Keep `deepweb_native`; the Playwright bridge does not expose all 22 methods.
+5. Keep `deepweb_native`; the bridge now exposes all 22 methods, but `deepweb_native` remains the higher-level serve/sdk native tool.
 
 ### P1 — highest-value feature additions
 
@@ -158,12 +158,12 @@ Recommendation: offer it as an optional separate bundle for exploration, but por
 
 ## Risks and follow-up tests
 
-- The guide's “all 22 Oasis.* methods through the Playwright bridge” claim is contradicted by the 0.18 runtime; keep the existing six-method note and `deepweb_native`.
+- **Resolved in 0.19:** the guide's “all 22 Oasis.* methods through the Playwright bridge” claim is now true at runtime; keep the regression test and `deepweb_native` for the SDK backend features.
 - The bridge depends on undocumented `session.browser` and the legacy `startPlaywrightCdpServer` runtime export; pin versions and add a compatibility test.
-- `@oasiswww/playwright@0.18` public types now describe `oasis.launch()`, `launchOasisServer()`, and `PlaywrightCdpServer`; our current import is a legacy runtime path. Plan a refactor or explicitly test it on every upgrade.
+- `@oasiswww/playwright@0.19` public types describe `oasis.launch()`, `launchOasisServer()`, and `PlaywrightCdpServer`; our current import is a legacy runtime path. Plan a refactor or explicitly test it on every upgrade.
 - Event handlers attached after navigation miss early navigation/request/console events; use `Oasis.open()` handlers or attach before `open()`.
 - The new license is materially different from the old one; review the hosted/managed-service and OEM restrictions before distribution.
-- `xslt-polyfill` is an optional peer dependency in 0.18; verify package installation behavior.
+- `xslt-polyfill` is an optional peer dependency in 0.19; verify package installation behavior.
 - Full MCP stdio handshake should be exercised in CI before documenting it as a supported DSH path.
 
 ## Source links
