@@ -143,6 +143,16 @@ A fresh DSH subagent read the [painting brief](examples/photopea-prompt-brief.md
 
 [Watch the MP4](docs/assets/photopea-prompt-demo.mp4) · [final PNG](docs/assets/photopea-aurora-fjord-v2.png) · [first render](docs/assets/photopea-aurora-fjord-v2-first.png) · [process notes](docs/PHOTOPEA_PROMPT_DEMO.md#second-prompt-run-aurora-fjord-nocturne-video).
 
+## Prompt-driven web printing video
+
+https://github.com/user-attachments/assets/157046e4-9029-4339-9832-3800db5fedaa
+
+[![Prompt-driven web printing demo](docs/assets/print-web-demo-poster.png)](docs/assets/print-web-demo.mp4)
+
+A fresh DSH subagent printed the complex Oasis Photopea study page to a **6-page A4 PDF** with Oasis VMPrint, then compared it with Chrome (**9 pages**). The 61-second video shows the prompt, the target page, the DSH print run, the 14-page first attempt, the revision, the Chrome comparison, and a page-by-page preview of all 6 final PDF pages.
+
+[Final PDF](docs/assets/oasis-photopea-study-print.pdf) · [first attempt](docs/assets/oasis-photopea-study-print-first.pdf) · [Chrome comparison](docs/assets/oasis-photopea-study-chrome.pdf) · [process report](examples/print-web-report.md).
+
 ## Requirements
 
 - DeepSeek Harness `0.3.0-rc.4` (declared `engines.dsh: ^0.3.0-rc.4`).

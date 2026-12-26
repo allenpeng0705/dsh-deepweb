@@ -145,6 +145,16 @@ https://github.com/user-attachments/assets/78640361-5a95-4ef4-a540-fcab9f761325
 
 [观看 MP4](docs/assets/photopea-prompt-demo.mp4) · [最终 PNG](docs/assets/photopea-aurora-fjord-v2.png) · [首次渲染](docs/assets/photopea-aurora-fjord-v2-first.png) · [过程记录](docs/PHOTOPEA_PROMPT_DEMO.md#second-prompt-run-aurora-fjord-nocturne-video)。
 
+## 提示词驱动的网页打印视频
+
+https://github.com/user-attachments/assets/157046e4-9029-4339-9832-3800db5fedaa
+
+[![提示词驱动的网页打印演示](docs/assets/print-web-demo-poster.png)](docs/assets/print-web-demo.mp4)
+
+一个全新的 DSH 子智能体使用 Oasis VMPrint 把复杂的 Oasis Photopea 研究页面打印成 **6 页 A4 PDF**，并与 Chrome（**9 页**）进行比较。这段 61 秒的视频展示提示词、目标页面、DSH 打印运行、14 页的首次尝试、修订、Chrome 对比，以及全部 6 页最终 PDF 的逐页预览。
+
+[最终 PDF](docs/assets/oasis-photopea-study-print.pdf) · [首次尝试](docs/assets/oasis-photopea-study-print-first.pdf) · [Chrome 对比](docs/assets/oasis-photopea-study-chrome.pdf) · [过程报告](examples/print-web-report.md)。
+
 ## 环境要求
 
 - DeepSeek Harness `0.3.0-rc.4`（声明 `engines.dsh: ^0.3.0-rc.4`）。
