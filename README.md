@@ -135,6 +135,8 @@ Artifacts: [final PNG](docs/assets/photopea-native-painting.png) · [editor scre
 
 ## Prompt-driven painting video
 
+<video controls width="100%" src="https://github.com/allenpeng0705/dsh-deepweb/releases/download/demo-video/photopea-prompt-demo.mp4"></video>
+
 [![Prompt-driven Photopea painting demo](docs/assets/photopea-prompt-demo-poster.png)](docs/assets/photopea-prompt-demo.mp4)
 
 A fresh DSH subagent read the [painting brief](examples/photopea-prompt-brief.md), authored a 36-layer Photopea script, and painted **Aurora Fjord Nocturne** through DeepWeb. The 55-second video shows the prompt, the script, the first render, the revision, and 12 captured painting stages.

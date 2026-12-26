@@ -137,6 +137,8 @@ DSH 子智能体 → deepweb_native → 原生 CDP → Photopea UI → DeepWeb.s
 
 ## 提示词驱动的绘画视频
 
+<video controls width="100%" src="https://github.com/allenpeng0705/dsh-deepweb/releases/download/demo-video/photopea-prompt-demo.mp4"></video>
+
 [![提示词驱动的 Photopea 绘画演示](docs/assets/photopea-prompt-demo-poster.png)](docs/assets/photopea-prompt-demo.mp4)
 
 一个全新的 DSH 子智能体读取[绘画简报](examples/photopea-prompt-brief.md)，编写了 36 图层的 Photopea 脚本，并通过 DeepWeb 画出 **Aurora Fjord Nocturne**。这段 55 秒的视频展示提示词、脚本、首次渲染、修订以及 12 个绘画阶段。
