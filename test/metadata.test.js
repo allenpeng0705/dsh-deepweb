@@ -45,14 +45,22 @@ test('bundle follows the scoped DSH naming convention and ships display metadata
   for (const skill of skills) assert.match(skill, /^# DeepWeb/mu)
 })
 
-test('README language pair, native demo, and package entries stay linked without old product branding', async () => {
+test('README language pair, Oasis positioning, license, and package entries stay linked', async () => {
   const manifest = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'))
   const english = await readFile(path.join(root, 'README.md'), 'utf8')
   const chinese = await readFile(path.join(root, 'README.zh.md'), 'utf8')
   assert.match(english, /href="README\.zh\.md"/u)
   assert.match(chinese, /href="README\.md"/u)
-  assert.doesNotMatch(english, /oasis/iu)
-  assert.doesNotMatch(chinese, /oasis/iu)
+  assert.match(english, /Oasis browser engine/u)
+  assert.match(chinese, /Oasis 浏览器引擎/u)
+  assert.match(english, /Chrome \+ Playwright/u)
+  assert.match(chinese, /Chrome \+ Playwright/u)
+  assert.match(english, /Oasis Pre-Alpha Proprietary Evaluation & Binary License/u)
+  assert.match(chinese, /Oasis Pre-Alpha Proprietary Evaluation & Binary License/u)
+  assert.match(english, /Copyright \(c\) 2026 Cosmic Iron/u)
+  assert.match(chinese, /Copyright \(c\) 2026 Cosmic Iron/u)
+  assert.ok(english.indexOf('## Oasis vs Chrome + Playwright') < english.indexOf('## Features'))
+  assert.ok(chinese.indexOf('## Oasis 与 Chrome + Playwright 的区别') < chinese.indexOf('## 功能'))
   assert.match(english, /docs\/assets\/photopea-native-painting\.png/u)
   assert.match(chinese, /docs\/assets\/photopea-native-painting\.png/u)
   assert.match(english, /docs\/assets\/photopea-prompt-demo\.mp4/u)
@@ -60,7 +68,11 @@ test('README language pair, native demo, and package entries stay linked without
   assert.doesNotMatch(english, /Scripted Photopea demo|photopea-alpine-twilight\.png|photopea-aurora-fjord\.png/u)
   assert.doesNotMatch(chinese, /脚本化 Photopea 演示|photopea-alpine-twilight\.png|photopea-aurora-fjord\.png/u)
   assert.ok(manifest.files.includes('README.zh.md'))
+  assert.ok(manifest.files.includes('OASIS_LICENSE.md'))
+  assert.ok(manifest.files.includes('OASIS_THIRD_PARTY_NOTICES.txt'))
   for (const asset of [
+    'OASIS_LICENSE.md',
+    'OASIS_THIRD_PARTY_NOTICES.txt',
     'docs/assets/deepseek-logo.svg',
     'docs/assets/photopea-native-painting.png',
     'docs/assets/photopea-prompt-demo.mp4',
@@ -77,7 +89,7 @@ test('README language pair, native demo, and package entries stay linked without
     for (const file of await readdir(path.join(root, dir))) {
       if (!file.endsWith('.md') && !file.endsWith('.js')) continue
       const content = await readFile(path.join(root, dir, file), 'utf8')
-      assert.doesNotMatch(content, /oasis/iu, `${dir}/${file} has no old branding`)
+      assert.doesNotMatch(content, /dsh-oasis-browser/iu, `${dir}/${file} has no old project name`)
     }
   }
 })

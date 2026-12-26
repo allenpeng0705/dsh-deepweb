@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "DeepWeb",
-    "description": "Adds deepweb_browser, deepweb_print, deepweb_native, deepweb_visual_diff, and deepweb_markdown_pdf: text-first SDL observation with rendered geometry, revision-locked page actions, native CDP, VMPrint vector PDF and PNG output, screenshot comparison, and Playwright automation without Chromium. Private-network egress is blocked by default. Read the deepweb-browser skill before using the tools."
+    "description": "DeepWeb integrates the Oasis browser engine into DeepSeek Harness: deepweb_browser, deepweb_print, deepweb_native, deepweb_visual_diff, and deepweb_markdown_pdf provide text-first SDL observation with rendered geometry, revision-locked page actions, native CDP, VMPrint vector PDF and PNG output, screenshot comparison, and Playwright automation without Chromium. Private-network egress is blocked by default. Read the deepweb-browser skill before using the tools."
   }
 }
