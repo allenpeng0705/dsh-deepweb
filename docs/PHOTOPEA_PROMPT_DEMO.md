@@ -93,7 +93,7 @@ For a long script URL, the agent used a temporary localhost page that redirects 
 
 A fresh DSH subagent was given the same [painting brief](../examples/photopea-prompt-brief.md) and authored a new 36-layer script for a different composition: a high-vantage V-shaped fjord, a moon above the far water, and a violet/teal/green aurora sweeping upper-left to lower-right.
 
-<video controls width="100%" src="https://github.com/allenpeng0705/dsh-deepweb/releases/download/demo-video/photopea-prompt-demo.mp4"></video>
+https://github.com/user-attachments/assets/78640361-5a95-4ef4-a540-fcab9f761325
 
 ![Prompt-driven Photopea painting video poster](assets/photopea-prompt-demo-poster.png)
 

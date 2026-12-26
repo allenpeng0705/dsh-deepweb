@@ -137,7 +137,7 @@ DSH 子智能体 → deepweb_native → 原生 CDP → Photopea UI → DeepWeb.s
 
 ## 提示词驱动的绘画视频
 
-<video controls width="100%" src="https://github.com/allenpeng0705/dsh-deepweb/releases/download/demo-video/photopea-prompt-demo.mp4"></video>
+https://github.com/user-attachments/assets/78640361-5a95-4ef4-a540-fcab9f761325
 
 [![提示词驱动的 Photopea 绘画演示](docs/assets/photopea-prompt-demo-poster.png)](docs/assets/photopea-prompt-demo.mp4)
 

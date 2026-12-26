@@ -135,7 +135,7 @@ Artifacts: [final PNG](docs/assets/photopea-native-painting.png) · [editor scre
 
 ## Prompt-driven painting video
 
-<video controls width="100%" src="https://github.com/allenpeng0705/dsh-deepweb/releases/download/demo-video/photopea-prompt-demo.mp4"></video>
+https://github.com/user-attachments/assets/78640361-5a95-4ef4-a540-fcab9f761325
 
 [![Prompt-driven Photopea painting demo](docs/assets/photopea-prompt-demo-poster.png)](docs/assets/photopea-prompt-demo.mp4)
 
