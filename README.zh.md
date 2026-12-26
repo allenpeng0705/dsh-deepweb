@@ -2,9 +2,11 @@
 
 # 面向 DeepSeek Harness 的 DeepWeb
 
-**DeepWeb 集成的是 Oasis 浏览器引擎，不是 Chromium。** Oasis 是 Cosmic Iron 的独立 JavaScript 浏览器引擎，运行在 Node.js 内。它不是 Chromium、WebKit 或 Gecko 的封装。它在进程内渲染页面，并把稳定后的页面暴露为文本优先的空间场景（**SDL**）、22 方法原生 CDP 和 **VMPrint**（Oasis 的矢量布局/打印引擎）输出。Playwright 在这里只是兼容客户端，负责定位器、页面 API 和标准 CDP；渲染、布局、几何和页面模型都来自 Oasis。SDL、几何、修订号句柄、原生钢笔方法和 VMPrint 输出都来自 Oasis，而不是 Playwright。不会下载或启动 Chrome/Chromium 二进制文件。
+**DeepWeb 集成的是 Oasis 浏览器引擎，不是 Chromium。** Oasis 是独立的 JavaScript 浏览器引擎，运行在 Node.js 内。它不是 Chromium、WebKit 或 Gecko 的封装。它在进程内渲染页面，并把稳定后的页面暴露为文本优先的空间场景（**SDL**）、22 方法原生 CDP 和 **VMPrint**（Oasis 的矢量布局/打印引擎）输出。Playwright 在这里只是兼容客户端，负责定位器、页面 API 和标准 CDP；渲染、布局、几何和页面模型都来自 Oasis。SDL、几何、修订号句柄、原生钢笔方法和 VMPrint 输出都来自 Oasis，而不是 Playwright。不会下载或启动 Chrome/Chromium 二进制文件。
 
 > **如果你用过 Playwright，请先看这里。** 这不是“Playwright 操控 Chrome”。浏览器引擎不同，Agent 使用的接口也不同。Oasis 提供了 Chrome + Playwright 没有的文本优先空间场景、修订号绑定句柄、原生钢笔输入和进程内矢量打印。
+
+Oasis 官网：[oasiswww.com](https://www.oasiswww.com/) · [Photopea 研究](https://www.oasiswww.com/spatial/photopea/) · [许可证](https://www.oasiswww.com/license/)
 
 ## Oasis 与 Chrome + Playwright 的区别
 
@@ -17,6 +19,20 @@
 | 输出 | Chromium 打印 PDF/PNG。 | VMPrint 在进程内输出矢量 PDF/PNG/SDL/HTML；Markdown → PDF；像素级视觉差异。 |
 | 部署 | 浏览器二进制和版本漂移；安装体积更大。 | Node.js 中的固定引擎包；无需下载浏览器。Node 22.12+。 |
 | 取舍 | 成熟的 Web 平台覆盖。 | Pre-Alpha 引擎，尚不等同于 Chrome；部分站点和 Web 功能不受支持。 |
+
+### Token 效率：Oasis 公布的 Photopea 测量数据
+
+Oasis 的 [Photopea 研究](https://www.oasiswww.com/spatial/photopea/) 在 Oasis + SDL 和 Chrome + Playwright 上运行同一个 7 步 Photopea UI 任务：
+
+| 7 步 Photopea 任务 | Oasis + SDL | Chrome + Playwright |
+| --- | ---: | ---: |
+| 需要试点的截图 | **0** | 7 张完整 1280×800 PNG |
+| 需要试点的视觉 token | **0** | ~7,735–9,555 |
+| 总观察 token | ~13k（0 视觉） | ~20.6k（ARIA + 视觉）；~350k DOM `innerHTML`；~745k CDP `getFullAXTree` |
+
+也就是说，UI 试点路径是 **0 截图、0 视觉 token**，相比 DOM `innerHTML` 少约 **27×** token，相比 CDP `getFullAXTree` 少约 **57×**。同一研究的 50 步成本模型中，Oasis + SDL 使用 **25,050 个新鲜观察 token 和 0 个视觉 token**（$0.45/会话）；Chrome + ARIA + 视觉为 **101,750 文本 + 61,750 视觉 token**（$1.22/会话，2.7×）；纯视觉 computer use 为 **88,725 视觉 token**（$1.39/会话，3.1×）。
+
+这些是 Oasis 公布的测量结果，不是对每个站点的保证。结构性原因是：SDL 返回紧凑文本、几何和差异，Agent 不需要用截图/OCR 循环来寻找和操作控件。Oasis 的基准测试还报告：浏览器包 27.5 MB（5.80 MB Brotli）对比 Chrome 的 2,375.9 MB（约小 86×）；六个真实页面的平均物理内存为 241.1 MB 对比 271.0 MB（−11.1%）。
 
 **实际收益**
 
@@ -48,7 +64,7 @@ DSH Agent
 
 ## Oasis 许可证
 
-DeepWeb 集成了 Oasis 浏览器引擎。Oasis 和 VMPrint 是 Cosmic Iron 的专有 Pre-Alpha 软件，受 **Oasis Pre-Alpha Proprietary Evaluation & Binary License** 约束（Copyright © 2026 Cosmic Iron. All rights reserved.）。
+DeepWeb 集成了 Oasis 浏览器引擎。Oasis 和 VMPrint 是专有的 Pre-Alpha 软件，受 **Oasis Pre-Alpha Proprietary Evaluation & Binary License** 约束。
 
 这是评估许可证，不是开源许可证。关键条款：
 
@@ -60,94 +76,7 @@ DeepWeb 集成了 Oasis 浏览器引擎。Oasis 和 VMPrint 是 Cosmic Iron 的�
 
 完整许可证见 [OASIS_LICENSE.md](OASIS_LICENSE.md)（也安装在 `node_modules/@oasiswww/browser/LICENSE`）。第三方声明见 [OASIS_THIRD_PARTY_NOTICES.txt](OASIS_THIRD_PARTY_NOTICES.txt)（也安装在 `node_modules/@oasiswww/browser/THIRD_PARTY_NOTICES.txt`）。
 
-<details>
-<summary>阅读完整的 Oasis Pre-Alpha Proprietary Evaluation & Binary License</summary>
 
-```text
-Oasis Pre-Alpha Proprietary Evaluation & Binary License
-Copyright (c) 2026 Cosmic Iron. All rights reserved.
-
-This License governs your access to, download of, installation of, and use of
-the Oasis browser, the VMPrint layout and simulation engine, and all related
-binaries, tools, documentation, and materials made available by Cosmic Iron
-(collectively, the "Software").
-
-1. Ownership and Proprietary Rights.
-   The Software is 100% proprietary to Cosmic Iron. Cosmic Iron and its
-   licensors retain all right, title, and interest in and to the Software,
-   including all copyrights, trade secrets, trademarks, source code,
-   architecture, and patent rights. The Software is licensed, not sold.
-
-2. Limited Evaluation License.
-   Subject to your strict compliance with this License, Cosmic Iron grants you
-   a limited, non-exclusive, non-transferable, non-sublicensable, revocable
-   license to download, install, run, and evaluate the Software solely in
-   pre-compiled binary or distributed Pre-Alpha form for personal or internal
-   evaluation purposes.
-
-3. Patent Pending Notice; No Patent License.
-   Aspects of the Software, including VMPrint and Oasis technologies, are
-   protected by pending patent applications owned by Cosmic Iron, including
-   U.S. Provisional Patent Application Nos. 64/012,540, 64/045,067,
-   64/099,276, and 64/222,265, as well as any continuations, divisionals,
-   non-provisional filings, and foreign counterparts claiming priority thereto.
-   NOTHING IN THIS LICENSE, NOR ANY DOWNLOAD, USE, EXECUTION, OR ACCESS TO THE
-   SOFTWARE OR ITS DOCUMENTATION, GRANTS ANY PATENT LICENSE — EXPRESS, IMPLIED,
-   OR BY ESTOPPEL — TO ANY PATENT OR PATENT APPLICATION OF COSMIC IRON.
-
-4. Restrictions.
-   You shall not, directly or indirectly:
-   (a) redistribute, sell, resell, rent, lease, lend, sublicense, publish, or
-       otherwise make the Software or any portion of it available to any third
-       party;
-   (b) copy, modify, adapt, translate, or create derivative works of the
-       Software;
-   (c) reverse engineer, decompile, disassemble, or otherwise attempt to derive
-       the source code, underlying algorithms, data structures, or trade
-       secrets of the Software, except to the limited extent expressly
-       permitted by applicable law notwithstanding this prohibition;
-   (d) remove, obscure, or alter any copyright, trademark, patent-pending, or
-       other proprietary notice contained in or accompanying the Software; or
-   (e) use the Software to build, train, benchmark for public competitive
-       comparison without written permission, or assist in developing a
-       competing browser or layout engine.
-
-5. Third-Party Components.
-   The Software incorporates or is distributed with certain third-party open-
-   source software components and data assets governed by their own respective
-   licenses, as identified in THIRD_PARTY_NOTICES.txt. Nothing in this License
-   limits your rights under, or grants you rights that supersede, the terms of
-   any applicable third-party open-source license with respect to those
-   components alone.
-
-6. Term and Termination.
-   Cosmic Iron may revoke this License at any time, with or without notice.
-   This License terminates automatically if you breach any of its terms. Upon
-   termination, you must immediately cease all use of the Software and destroy
-   all copies in your possession or control. Sections 1, 3, 4, 7, and 8
-   survive termination.
-
-7. Pre-Alpha Software; Disclaimer of Warranties.
-   THE SOFTWARE IS PRE-ALPHA EVALUATION SOFTWARE AND IS PROVIDED "AS IS" AND
-   "AS AVAILABLE", WITH ALL FAULTS AND WITHOUT WARRANTY OF ANY KIND. TO THE
-   MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, COSMIC IRON DISCLAIMS ALL
-   WARRANTIES, WHETHER EXPRESS, IMPLIED, STATUTORY, OR OTHERWISE, INCLUDING
-   IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE,
-   TITLE, NON-INFRINGEMENT, ACCURACY, AND QUIET ENJOYMENT.
-
-8. Limitation of Liability.
-   TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL COSMIC
-   IRON OR ITS AFFILIATES, OFFICERS, EMPLOYEES, OR LICENSORS BE LIABLE FOR ANY
-   INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE
-   DAMAGES, OR FOR ANY LOSS OF DATA, PROFITS, REVENUE, BUSINESS, OR GOODWILL,
-   ARISING OUT OF OR RELATING TO THIS LICENSE OR THE USE OR INABILITY TO USE
-   THE SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. IN NO
-   EVENT SHALL COSMIC IRON'S AGGREGATE LIABILITY ARISING OUT OF OR RELATING TO
-   THIS LICENSE OR THE SOFTWARE EXCEED ZERO U.S. DOLLARS ($0.00), OR THE
-   MINIMUM AMOUNT PERMITTED BY APPLICABLE LAW.
-```
-
-</details>
 
 ## 功能
 

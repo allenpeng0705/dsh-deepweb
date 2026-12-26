@@ -57,8 +57,14 @@ test('README language pair, Oasis positioning, license, and package entries stay
   assert.match(chinese, /Chrome \+ Playwright/u)
   assert.match(english, /Oasis Pre-Alpha Proprietary Evaluation & Binary License/u)
   assert.match(chinese, /Oasis Pre-Alpha Proprietary Evaluation & Binary License/u)
-  assert.match(english, /Copyright \(c\) 2026 Cosmic Iron/u)
-  assert.match(chinese, /Copyright \(c\) 2026 Cosmic Iron/u)
+  assert.doesNotMatch(english, /Cosmic Iron/u)
+  assert.doesNotMatch(chinese, /Cosmic Iron/u)
+  assert.match(english, /https:\/\/www\.oasiswww\.com\//u)
+  assert.match(chinese, /https:\/\/www\.oasiswww\.com\//u)
+  assert.match(english, /0 vision tokens/u)
+  assert.match(chinese, /0 个视觉 token/u)
+  assert.match(english, /2\.7×/u)
+  assert.match(chinese, /2\.7×/u)
   assert.ok(english.indexOf('## Oasis vs Chrome + Playwright') < english.indexOf('## Features'))
   assert.ok(chinese.indexOf('## Oasis 与 Chrome + Playwright 的区别') < chinese.indexOf('## 功能'))
   assert.match(english, /docs\/assets\/photopea-native-painting\.png/u)
@@ -85,6 +91,9 @@ test('README language pair, Oasis positioning, license, and package entries stay
   for (const gone of ['oasis.jpg', 'docs/assets/oasis.jpg']) {
     await assert.rejects(access(path.join(root, gone)), `${gone} removed`)
   }
+  const license = await readFile(path.join(root, 'OASIS_LICENSE.md'), 'utf8')
+  assert.match(license, /Oasis Pre-Alpha Proprietary Evaluation & Binary License/u)
+  assert.match(license, /Copyright \(c\) 2026 Cosmic Iron/u)
   for (const dir of ['docs', 'skill', 'examples']) {
     for (const file of await readdir(path.join(root, dir))) {
       if (!file.endsWith('.md') && !file.endsWith('.js')) continue
