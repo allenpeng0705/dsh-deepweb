@@ -147,13 +147,13 @@ https://github.com/user-attachments/assets/78640361-5a95-4ef4-a540-fcab9f761325
 
 ## 提示词驱动的网页打印视频
 
-https://github.com/user-attachments/assets/157046e4-9029-4339-9832-3800db5fedaa
+https://github.com/user-attachments/assets/3b7d0f45-e7f1-4472-a460-29f2ab6281fe
 
 [![提示词驱动的网页打印演示](docs/assets/print-web-demo-poster.png)](docs/assets/print-web-demo.mp4)
 
-一个全新的 DSH 子智能体使用 Oasis VMPrint 把复杂的 Oasis Photopea 研究页面打印成 **6 页 A4 PDF**，并与 Chrome（**9 页**）进行比较。这段 61 秒的视频展示提示词、目标页面、DSH 打印运行、14 页的首次尝试、修订、Chrome 对比，以及全部 6 页最终 PDF 的逐页预览。
+一个全新的 DSH 子智能体使用 Oasis VMPrint 把复杂的 Oasis Photopea 研究页面打印成 **6 页 A4 PDF**，并与 Chrome 进行比较。在相同的 0.8 缩放下 Chrome 也会得到 6 页，但它的最后一页几乎为空（202 字符、0 张图片、8.4% 页面填充）；VMPrint 的最后一页则承载了收尾内容（2,180 字符、4 张图片、63.8% 页面填充）。这段 66 秒的视频展示提示词、目标页面、DSH 打印运行、14 页的首次尝试、修订、受控的 Chrome 对比，以及全部 6 页最终 PDF 的逐页预览。
 
-[最终 PDF](docs/assets/oasis-photopea-study-print.pdf) · [首次尝试](docs/assets/oasis-photopea-study-print-first.pdf) · [Chrome 对比](docs/assets/oasis-photopea-study-chrome.pdf) · [过程报告](examples/print-web-report.md)。
+[最终 PDF](docs/assets/oasis-photopea-study-print.pdf) · [首次尝试](docs/assets/oasis-photopea-study-print-first.pdf) · [Chrome 相同缩放](docs/assets/oasis-photopea-study-chrome-scale08.pdf) · [Chrome 默认缩放](docs/assets/oasis-photopea-study-chrome.pdf) · [过程报告](examples/print-web-report.md)。
 
 ## 环境要求
 

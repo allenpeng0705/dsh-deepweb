@@ -73,8 +73,8 @@ test('README language pair, Oasis positioning, license, and package entries stay
   assert.match(chinese, /docs\/assets\/photopea-prompt-demo\.mp4/u)
   assert.match(english, /https:\/\/github\.com\/user-attachments\/assets\/78640361-5a95-4ef4-a540-fcab9f761325/u)
   assert.match(chinese, /https:\/\/github\.com\/user-attachments\/assets\/78640361-5a95-4ef4-a540-fcab9f761325/u)
-  assert.match(english, /https:\/\/github\.com\/user-attachments\/assets\/157046e4-9029-4339-9832-3800db5fedaa/u)
-  assert.match(chinese, /https:\/\/github\.com\/user-attachments\/assets\/157046e4-9029-4339-9832-3800db5fedaa/u)
+  assert.match(english, /https:\/\/github\.com\/user-attachments\/assets\/3b7d0f45-e7f1-4472-a460-29f2ab6281fe/u)
+  assert.match(chinese, /https:\/\/github\.com\/user-attachments\/assets\/3b7d0f45-e7f1-4472-a460-29f2ab6281fe/u)
   assert.doesNotMatch(english, /Scripted Photopea demo|photopea-alpine-twilight\.png|photopea-aurora-fjord\.png/u)
   assert.doesNotMatch(chinese, /脚本化 Photopea 演示|photopea-alpine-twilight\.png|photopea-aurora-fjord\.png/u)
   assert.ok(manifest.files.includes('README.zh.md'))
@@ -92,6 +92,7 @@ test('README language pair, Oasis positioning, license, and package entries stay
     'docs/assets/oasis-photopea-study-print.pdf',
     'docs/assets/oasis-photopea-study-print-first.pdf',
     'docs/assets/oasis-photopea-study-chrome.pdf',
+    'docs/assets/oasis-photopea-study-chrome-scale08.pdf',
     'docs/assets/print-web-demo.mp4',
     'docs/assets/print-web-demo-poster.png',
     'docs/assets/oasis-photopea-study-site.png',

@@ -145,13 +145,13 @@ A fresh DSH subagent read the [painting brief](examples/photopea-prompt-brief.md
 
 ## Prompt-driven web printing video
 
-https://github.com/user-attachments/assets/157046e4-9029-4339-9832-3800db5fedaa
+https://github.com/user-attachments/assets/3b7d0f45-e7f1-4472-a460-29f2ab6281fe
 
 [![Prompt-driven web printing demo](docs/assets/print-web-demo-poster.png)](docs/assets/print-web-demo.mp4)
 
-A fresh DSH subagent printed the complex Oasis Photopea study page to a **6-page A4 PDF** with Oasis VMPrint, then compared it with Chrome (**9 pages**). The 61-second video shows the prompt, the target page, the DSH print run, the 14-page first attempt, the revision, the Chrome comparison, and a page-by-page preview of all 6 final PDF pages.
+A fresh DSH subagent printed the complex Oasis Photopea study page to a **6-page A4 PDF** with Oasis VMPrint and compared it with Chrome. At the same 0.8 scale Chrome also produces 6 pages, but its final page is nearly empty (202 chars, 0 images, 8.4% fill), while VMPrint's final page carries the closing content (2,180 chars, 4 images, 63.8% fill). The 66-second video shows the prompt, target page, DSH print run, the 14-page first attempt, the revision, the controlled Chrome comparison, and a page-by-page preview of all 6 final PDF pages.
 
-[Final PDF](docs/assets/oasis-photopea-study-print.pdf) · [first attempt](docs/assets/oasis-photopea-study-print-first.pdf) · [Chrome comparison](docs/assets/oasis-photopea-study-chrome.pdf) · [process report](examples/print-web-report.md).
+[Final PDF](docs/assets/oasis-photopea-study-print.pdf) · [first attempt](docs/assets/oasis-photopea-study-print-first.pdf) · [Chrome same scale](docs/assets/oasis-photopea-study-chrome-scale08.pdf) · [Chrome default](docs/assets/oasis-photopea-study-chrome.pdf) · [process report](examples/print-web-report.md).
 
 ## Requirements
 
