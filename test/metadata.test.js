@@ -55,8 +55,8 @@ test('README language pair, Oasis positioning, license, and package entries stay
   assert.match(chinese, /Oasis 浏览器引擎/u)
   assert.match(english, /Chrome \+ Playwright/u)
   assert.match(chinese, /Chrome \+ Playwright/u)
-  assert.match(english, /Oasis Pre-Alpha Proprietary Evaluation & Binary License/u)
-  assert.match(chinese, /Oasis Pre-Alpha Proprietary Evaluation & Binary License/u)
+  assert.match(english, /Oasis Pre-1\.0 Free Preview License/u)
+  assert.match(chinese, /Oasis Pre-1\.0 Free Preview License/u)
   assert.doesNotMatch(english, /Cosmic Iron/u)
   assert.doesNotMatch(chinese, /Cosmic Iron/u)
   assert.match(english, /https:\/\/www\.oasiswww\.com\//u)
@@ -106,7 +106,7 @@ test('README language pair, Oasis positioning, license, and package entries stay
     await assert.rejects(access(path.join(root, gone)), `${gone} removed`)
   }
   const license = await readFile(path.join(root, 'OASIS_LICENSE.md'), 'utf8')
-  assert.match(license, /Oasis Pre-Alpha Proprietary Evaluation & Binary License/u)
+  assert.match(license, /Oasis Pre-1\.0 Free Preview License/u)
   assert.match(license, /Copyright \(c\) 2026 Cosmic Iron/u)
   for (const dir of ['docs', 'skill', 'examples']) {
     for (const file of await readdir(path.join(root, dir))) {

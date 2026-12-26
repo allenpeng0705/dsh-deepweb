@@ -4,7 +4,7 @@ This guide walks through installation and common workflows. The short version is
 
 DeepWeb gives DSH a text-first **SDL** view of rendered pages (fewer screenshots and OCR tokens), revision-locked browser control, in-page debugging evidence, VMPrint PDF publishing, and Playwright locator/assertion compatibility without Chromium. See the README for the feature summary and caveats.
 
-**Native-first rule:** use `deepweb_native` whenever the capability exists in the native 22-method `DeepWeb.*` CDP surface. Use `deepweb_browser` as the Playwright compatibility path for locators, `page.evaluate`, existing Playwright scripts, and standard DOM/runtime automation. The two sessions are separate; do not mix handles or revisions.
+**Native-first rule:** use `deepweb_native` whenever the capability exists in the native surface. Choose `serve` for the 22-method `DeepWeb.*` CDP surface (pen strokes, `clickPoint`, grid captures, runtime download paths) and `sdk` for events, auth, network rules, watchers, frames, runtime configuration, dialogs, and viewer control. Use `deepweb_browser` as the Playwright compatibility path for locators, `page.evaluate`, existing Playwright scripts, and standard DOM/runtime automation. The two sessions are separate; do not mix handles or revisions.
 
 ## Before you start
 
@@ -173,14 +173,27 @@ Timeouts stop waiting but do not forcibly cancel already-running page code. The 
 
 ## Native DeepWeb CDP (preferred for DeepWeb capabilities)
 
-`deepweb_native` runs a separate native CDP session with the full 22-method `DeepWeb.*` CDP surface. Prefer it whenever the capability exists; use the Playwright bridge only as compatibility:
+`deepweb_native` has two backends, fixed for the session lifetime. `serve` runs the full 22-method `DeepWeb.*` CDP server; `sdk` runs an isolated Oasis SDK child with events, auth, network rules, watchers, frames, configuration, dialogs, and most native methods. Prefer the native tool whenever the capability exists; use the Playwright bridge only as compatibility:
 
 ```text
-deepweb_native action=launch url=https://www.photopea.com sessionId=native options={profileDir:".deepweb/profiles/native", downloadsDir:".deepweb/exports/native"}
+deepweb_native action=launch url=https://www.photopea.com sessionId=native options={backend:"serve",profileDir:".deepweb/profiles/native",downloadsDir:".deepweb/exports/native"}
 deepweb_native action=find sessionId=native params={query:"Canvas",kind:"CANVAS"}
 deepweb_native action=call sessionId=native method=DeepWeb.strokeBatch params={handle:"@eCanvas",revision:"<rev>",defaults:{pointerType:"pen",pressureProfile:"taper-both"},actions:[{type:"stroke",points:[{x:20,y:50},{x:50,y:30},{x:80,y:50}]}]}
 deepweb_native action=capture sessionId=native path=grid.png params={handle:"@eCanvas",revision:"<rev>",grid:"10x10"}
 ```
+
+For SDK capabilities:
+
+```text
+deepweb_native action=launch sessionId=sdk options={backend:"sdk"}
+deepweb_native action=open sessionId=sdk url=https://example.com
+deepweb_native action=events sessionId=sdk params={limit:100}
+deepweb_native action=network sessionId=sdk params={operation:"add",rule:{action:"deny",match:{urlIncludes:"/analytics"}}}
+deepweb_native action=watch sessionId=sdk params={operation:"add",id:"notice",target:"css:#notice",on:"appear"}
+deepweb_native action=frames sessionId=sdk params={operation:"list"}
+```
+
+`options.backend` accepts `serve`, `sdk`, or `auto`; the host config `nativeBackend` sets the default (`serve`). `auto` picks `serve` for locale/timezone requests and `sdk` otherwise. The SDK backend may launch without a URL and start at `about:blank` so auth can be restored before navigation. `clickPoint`, `stroke`, `strokeBatch`, `setDownloadBehavior`, and gridded captures remain `serve`-only.
 
 Native methods include `stroke`, `strokeBatch`, `clickPoint`, `captureViewportImage` with grid, `findInScene`, `diffSpatialScene`, `selectOption`, `hoverHandle`, `drag`, `fillForm`, `setInputFiles`, `setDownloadBehavior`, `listDownloads`, `scrollToHandle`, and more. `action=call` accepts `DeepWeb.*` or bare native method names; use `deepweb_browser action=cdp` for standard CDP domains. Native file inputs and download paths are workspace-guarded. Native handles/revisions are separate from `deepweb_browser`; load the `deepweb-native` skill for the full method list and painting recipe.
 
@@ -284,7 +297,7 @@ Then load a focused task skill when appropriate:
 - `deepweb-report-builder` — compose research/data into self-contained HTML and publish a polished VMPrint report.
 - `deepweb-web-debug` — console/page errors, failed requests, DOM/SDL evidence, and reproducible bug reports.
 - `deepweb-profile-sessions` — persistent profiles, cookies, isolated multi-account sessions, and cleanup.
-- `deepweb-native` — native 22-method DeepWeb CDP: `strokeBatch` pen painting, `clickPoint`, grid crops, and native spatial methods.
+- `deepweb-native` — two native backends: `serve` for 22-method CDP (pen painting, `clickPoint`, grid crops) and `sdk` for events, auth, network rules, watchers, frames, configuration, and dialogs.
 
 They are model-facing operating guides and are not replacements for this document; use this document for installation and user-facing setup.
 
@@ -297,7 +310,7 @@ They are model-facing operating guides and are not replacements for this documen
 - Password/OTP-like values are redacted from SDL, diffs, and structured snapshots. This is structural best-effort redaction; do not echo secrets through `eval`, `html`, `playwright`, or tool text.
 - New pages/contexts and download redirection are blocked through Playwright/CDP escape hatches so they cannot bypass the request policy or workspace guard.
 - `deepweb_native action=call` accepts `DeepWeb.*` or bare native method names; native file inputs and download paths are workspace-guarded.
-- Native `blockedHostnames` checks cover the launch/open URL only; the native CDP server does not support `Network.setBlockedURLs`. Use `deepweb_browser` when full redirect/subresource hostname blocking is required.
+- `serve` `blockedHostnames` checks cover the launch/open URL only; the native CDP server does not support `Network.setBlockedURLs`. Use `deepweb_browser` or the `sdk` backend when full redirect/subresource hostname blocking is required. The `sdk` backend applies the shared request policy to all requests; agent network rules compose after it.
 
 ## Common errors and recovery
 

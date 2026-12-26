@@ -1,8 +1,7 @@
 THIRD-PARTY SOFTWARE NOTICES AND INFORMATION
 
 Oasis and VMPrint are proprietary software owned by Cosmic Iron and are
-governed by the Oasis Pre-Alpha Proprietary Evaluation & Binary License
-(see LICENSE).
+governed by the Oasis Pre-1.0 Free Preview License (see LICENSE).
 
 Oasis incorporates or is distributed with the third-party open-source software
 components and data assets listed below. Each component remains subject to its

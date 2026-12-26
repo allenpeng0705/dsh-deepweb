@@ -1,6 +1,6 @@
 # Verification
 
-Date: 2026-12-25. DSH `0.3.0-rc.4`; profile `web`; Node `24.11.1`; macOS arm64.
+Date: 2026-12-26. DSH `0.3.0-rc.4`; profile `web`; Node `24.11.1`; macOS arm64.
 
 ## DeepWeb package and live install
 
@@ -20,19 +20,20 @@ Live checks after reinstalling the renamed bundle:
 
 ## Automated tests
 
-`npm test` passed **44/44** tests (0 failed, about 45 s) after the DeepWeb rename. The suite uses real browser subprocesses and covers:
+`npm test` passed **47/47** tests (0 failed, about 53 s). The suite uses real browser subprocesses and covers:
 
 - SDL `observe`/`find`/`diff`, compact nodes, geometry filters, revision policies, and fail-closed handle validation.
 - `click`, `type`, `fill`, `press`, `hover`, `select`, `drag`, `scroll`, `scroll_to`, `wait`, navigation, downloads, and multi-field editing.
 - Playwright locators, assertions, inline/file script bodies, `page.evaluate`, and standard CDP domains.
 - All 22 native `DeepWeb.*` CDP methods, including `strokeBatch`, `clickPoint`, gridded captures, file inputs, and download behavior.
+- The isolated SDK native backend: events, auth/cookies, storageState redaction, network rules, record-only watchers, frames, runtime configuration, dialogs, and serve-only errors.
 - VMPrint vector PDF, PNG, SDL, SDL JSON, HTML, timeline decks, Markdown-to-PDF, and visual diff.
 - Request policy, private-network blocking, hostname policy, workspace path guards, secret redaction, session limits, timeout recovery, and blocked page creation/download redirection.
 - Persistent profiles, cookie isolation, structured extraction, web debugging, Photopea workflows, skill integrity, metadata, and bilingual README links.
 
 ## Environment
 
-- Browser engine: `0.1.0-prealpha.15` (pinned in `package.json`)
-- Playwright bridge: `0.1.0-prealpha.13` (pinned in `package.json`)
-- Node.js `>=22.12`; the plugin starts its child processes with `--experimental-vm-modules`, so the DSH Host needs no flags.
+- Browser engine: `0.1.0-prealpha.18` (pinned in `package.json`)
+- Playwright bridge: `0.1.0-prealpha.18` (pinned in `package.json`)
+- Node.js `>=22.12`; the Playwright bridge and print workers use `--experimental-vm-modules`, while the SDK native child runs plain Node and Oasis in `executionMode: "isolated"`. The DSH Host needs no flags.
 - The old brand logo image files were removed from the repository.

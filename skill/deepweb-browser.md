@@ -1,8 +1,8 @@
 # DeepWeb browser
 
-Use this skill before calling `deepweb_browser`, `deepweb_print`, or `deepweb_native`. DeepWeb is a pre-alpha JavaScript browser engine that runs inside Node.js without Chromium. The plugin exposes its Spatial Description Language (SDL), revision-bound handles, VMPrint vector PDF, DeepWeb PNG output, its Playwright bridge, and the native 22-method DeepWeb CDP surface.
+Use this skill before calling `deepweb_browser`, `deepweb_print`, or `deepweb_native`. DeepWeb is a pre-alpha JavaScript browser engine that runs inside Node.js without Chromium. The plugin exposes its Spatial Description Language (SDL), revision-bound handles, VMPrint vector PDF, DeepWeb PNG output, its Playwright bridge, and two native backends: the 22-method DeepWeb CDP server (`serve`) and the isolated Oasis SDK backend (`sdk`).
 
-**Native-first rule:** when a capability exists in the native `DeepWeb.*` surface, use `deepweb_native`. Keep `deepweb_browser` for Playwright compatibility—locators, `page.evaluate`, existing Playwright scripts, and standard DOM/runtime automation. The two sessions are separate; do not mix handles or revisions.
+**Native-first rule:** when a capability exists in the native surface, use `deepweb_native`. Choose `serve` for pen strokes, `clickPoint`, grid captures, and runtime download paths; choose `sdk` for events, auth, network rules, watchers, frames, runtime configuration, dialogs, and viewer handoff. Keep `deepweb_browser` for Playwright compatibility—locators, `page.evaluate`, existing Playwright scripts, and standard DOM/runtime automation. The two sessions are separate; do not mix handles or revisions.
 
 For task-specific playbooks, load one of these after this skill:
 
@@ -16,7 +16,7 @@ For task-specific playbooks, load one of these after this skill:
 - `deepweb-report-builder` — compose research/data into self-contained HTML and publish a polished VMPrint report.
 - `deepweb-web-debug` — console/page errors, failed requests, DOM/SDL evidence, and reproducible bug reports.
 - `deepweb-profile-sessions` — persistent profiles, cookies, isolated multi-account sessions, and cleanup.
-- `deepweb-native` — native 22-method DeepWeb CDP: `strokeBatch` pen painting, `clickPoint`, grid crops, and other native spatial methods.
+- `deepweb-native` — two native backends: `serve` for 22-method CDP (`strokeBatch` pen painting, `clickPoint`, grid crops) and `sdk` for events, auth, network rules, watchers, frames, configuration, and dialogs.
 
 ## Core loop
 
@@ -76,7 +76,7 @@ Reusable Playwright bodies can live in the workspace and run with `options.file`
 
 For a DeepWeb CDP call, use `cdp.send(...)` inside that snippet or the `cdp` action. For example, after an `observe`, `return await cdp.send('DeepWeb.observeSpatialScene', { mode: 'viewport', includeSnapshot: true })` returns structured `cssRect` and `viewportRect` geometry. Use Playwright locators when a selector is stable; use SDL handles and revisions when layout can shift or when you need visual truth (overlays, unnamed controls, styled swatches).
 
-For advanced DeepWeb CDP actions not exposed by the Playwright bridge (for example `DeepWeb.clickPoint`, `DeepWeb.hoverHandle`, `DeepWeb.selectOption`, `DeepWeb.drag`, `DeepWeb.stroke`, `DeepWeb.strokeBatch`, `DeepWeb.captureViewportImage`), the published bridge reports `wasn't found`. Use the separate `deepweb_native` tool (load `deepweb-native`) for the native 22-method CDP surface.
+For advanced DeepWeb CDP actions not exposed by the Playwright bridge (for example `DeepWeb.clickPoint`, `DeepWeb.hoverHandle`, `DeepWeb.selectOption`, `DeepWeb.drag`, `DeepWeb.stroke`, `DeepWeb.strokeBatch`, `DeepWeb.captureViewportImage`), the published bridge reports `wasn't found`. Use the separate `deepweb_native` tool (load `deepweb-native`): choose `serve` for those CDP-only methods and `sdk` for event/auth/frame/network capabilities.
 
 ## VMPrint / one-shot printing
 
@@ -89,5 +89,5 @@ For advanced DeepWeb CDP actions not exposed by the Playwright bridge (for examp
 - DeepWeb denies private-network egress by default. Pass `options.allowPrivateNetwork: true` only for a trusted local target. The plugin's default `allowOutsideWorkspace: false` keeps uploads and outputs inside the session workspace unless configured otherwise.
 - The request policy rejects credential-bearing URLs, non-web protocols, and hostnames configured in `blockedHostnames` (including subdomains) before bytes are sent.
 - DeepWeb is pre-alpha. WPT/CSS/JS coverage is partial, media codecs/WebGL/WebRTC/DRM/extensions are absent or limited, and some sites block non-Chrome user agents. The vendored license is a proprietary pre-alpha evaluation license; review it before redistribution or production use.
-- The installed Playwright bridge (version pinned in `package.json`) exposes only six native `DeepWeb.*` CDP methods, not all 22 available through `deepweb_native`. The plugin's own handle actions and the native SDK `deepweb_print` worker fill the everyday gaps.
+- The installed Playwright bridge (version pinned in `package.json`) exposes only six native `DeepWeb.*` CDP methods, not all 22 available through `deepweb_native` `serve`. The plugin's own handle actions, the isolated SDK backend, and the native SDK `deepweb_print` worker fill the everyday gaps.
 - Node.js 22.12+ is required by the bundled engine. The plugin starts its own child process with the vm-modules flag, so DSH itself does not need to be restarted with experimental flags.

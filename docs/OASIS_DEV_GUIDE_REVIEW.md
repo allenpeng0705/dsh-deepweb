@@ -4,7 +4,9 @@ Reviewed: 2026-12-26
 
 This review covers the [Oasis Developer Guide](https://www.oasiswww.com/guide/) and the linked material needed to evaluate integration with DeepWeb: the six guide chapters, [Glossary](https://www.oasiswww.com/glossary/), [TypeScript Library](https://www.oasiswww.com/library/), [Spatial Protocol](https://www.oasiswww.com/spatial/protocol/), [License](https://www.oasiswww.com/license/), [Get Started](https://www.oasiswww.com/start/), [Downloads](https://www.oasiswww.com/downloads/), [Deep Tech Archive](https://www.oasiswww.com/docs/), the linked `SKILL.md` files, and the TypeScript example bundle.
 
-The installed engine is `@oasiswww/browser@0.1.0-prealpha.15` and `@oasiswww/playwright@0.1.0-prealpha.13`. The current npm release is `0.1.0-prealpha.18` for both packages. I inspected the 0.18 types and implementation and ran temporary compatibility tests against the current bridge.
+The review began on `@oasiswww/browser@0.1.0-prealpha.15` and `@oasiswww/playwright@0.1.0-prealpha.13`; the plugin is now upgraded to `0.1.0-prealpha.18` for both packages. I inspected the 0.18 types and implementation and ran temporary compatibility tests against the bridge.
+
+Implementation status: the upgrade, license update, and SDK native backend are complete. See [OASIS_SDK_BACKEND.md](OASIS_SDK_BACKEND.md) for the architecture, action mapping, and verification record.
 
 ## Bottom line
 
@@ -102,7 +104,7 @@ It also exposes the `oasis://scene/current` resource.
 | Pools and crash isolation | Per-session child process | `createPool`, isolated workers, `callTimeoutMs` | Evaluate for high-concurrency, non-Playwright work |
 | MCP server | None | 24-tool stdio server | Add an optional MCP bundle; do not replace core tools |
 | Zero-flag Node execution | Bridge child uses `--experimental-vm-modules` | `executionMode: 'auto'` / isolated | Keep flag for bridge; document the constraint |
-| Playwright bridge | `@oasiswww/playwright@0.1.0-prealpha.13`, six native methods | 0.18 public API changed; runtime still has legacy bridge export | Upgrade + integration test; keep `deepweb_native` |
+| Playwright bridge | Upgraded to `@oasiswww/playwright@0.1.0-prealpha.18`; six native methods | 0.18 public API changed; runtime still has legacy bridge export | Upgraded + integration test; keep `deepweb_native` |
 | License | Pre-Alpha Proprietary Evaluation & Binary License | Oasis Pre-1.0 Free Preview License | Update `OASIS_LICENSE.md` and README |
 
 ## What was validated

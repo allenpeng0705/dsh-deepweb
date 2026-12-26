@@ -6,6 +6,7 @@ import { BridgeBrowserSession } from './lib/browser.js'
 import { markdownToHtml } from './lib/markdown.js'
 import { isNativeMethod, normalizeNativeMethod } from './lib/native-methods.js'
 import { NativeDeepWebSession } from './lib/native-deepweb.js'
+import { SdkDeepWebSession } from './lib/sdk-deepweb.js'
 import { runPrint } from './lib/print.js'
 import { isSensitiveSceneNode, redactDeepWebResult } from './lib/redact.js'
 import { createDeepWebRequestPolicy } from './lib/request-policy.js'
@@ -36,12 +37,26 @@ const BROWSER_ACTIONS = [
 
 const PRINT_FORMATS = ['pdf', 'png', 'sdl', 'sdl-json', 'html']
 
-const NATIVE_ACTIONS = ['launch', 'open', 'observe', 'find', 'capture', 'call', 'status', 'close']
+const NATIVE_ACTIONS = [
+  'launch', 'open', 'observe', 'find', 'capture', 'call', 'status', 'close',
+  'events', 'auth', 'network', 'watch', 'frames', 'configure', 'dialogs', 'wait', 'history', 'eval', 'html',
+  'load_html', 'viewer',
+]
+const NATIVE_SDK_ACTIONS = new Set([
+  'events', 'auth', 'network', 'watch', 'frames', 'configure', 'dialogs', 'wait', 'history', 'eval', 'html',
+  'load_html', 'viewer',
+])
 
 const LAUNCH_OPTION_KEYS = new Set([
   'viewport', 'headless', 'colorScheme', 'allowPrivateNetwork', 'profileDir', 'downloadsDir',
   'cookiesFile', 'userAgent', 'proxy', 'strict',
 ])
+
+const NATIVE_LAUNCH_OPTION_KEYS = new Set([
+  ...LAUNCH_OPTION_KEYS,
+  'backend', 'locale', 'timezone',
+])
+const NATIVE_BACKENDS = ['serve', 'sdk', 'auto']
 
 const PDF_OPTION_KEYS = new Set([
   'format', 'paperFormat', 'pageSize', 'paperWidth', 'paperHeight', 'landscape', 'scale',
@@ -102,6 +117,7 @@ const DEFAULTS = {
   maxOutputChars: 24000,
   registerSkill: true,
   headless: true,
+  nativeBackend: 'serve',
 }
 
 export const Config = z.object({
@@ -122,6 +138,7 @@ export const Config = z.object({
   maxOutputChars: z.number().default(DEFAULTS.maxOutputChars).description('Maximum characters returned in one rendered tool text; longer output is truncated.'),
   registerSkill: z.boolean().default(DEFAULTS.registerSkill).description('Register the DeepWeb runtime skills. Default true.'),
   headless: z.boolean().default(DEFAULTS.headless).description('Run the DeepWeb bridge without the native viewer by default. Default true.'),
+  nativeBackend: z.union(['serve', 'sdk', 'auto']).default(DEFAULTS.nativeBackend).description('Default backend for deepweb_native sessions: serve (CDP compatibility), sdk (isolated Oasis SDK), or auto (serve for locale/timezone requests, sdk otherwise).'),
 })
 
 function resolveConfig(raw) {
@@ -136,6 +153,7 @@ function resolveConfig(raw) {
     if (typeof config[key] !== 'boolean') throw new Error(`${key} must be a boolean`)
   }
   if (!['strict', 'recent'].includes(config.revisionPolicy)) throw new Error('revisionPolicy must be "strict" or "recent"')
+  if (!NATIVE_BACKENDS.includes(config.nativeBackend)) throw new Error('nativeBackend must be "serve", "sdk", or "auto"')
   if (!Array.isArray(config.blockedHostnames) || config.blockedHostnames.some(host => typeof host !== 'string')) {
     throw new Error('blockedHostnames must be an array of strings')
   }
@@ -202,6 +220,10 @@ async function buildLaunchOptions({ ctx, exec, config, args, sessionId }) {
   if (userAgent !== undefined && typeof userAgent !== 'string') throw new Error('options.userAgent must be a string')
   const proxy = options.proxy
   if (proxy !== undefined && typeof proxy !== 'string') throw new Error('options.proxy must be a string')
+  const locale = options.locale
+  if (locale !== undefined && typeof locale !== 'string') throw new Error('options.locale must be a string')
+  const timezone = options.timezone
+  if (timezone !== undefined && typeof timezone !== 'string') throw new Error('options.timezone must be a string')
 
   let profileDir
   if (options.profileDir !== undefined) {
@@ -236,10 +258,23 @@ async function buildLaunchOptions({ ctx, exec, config, args, sessionId }) {
     ...(colorScheme === undefined ? {} : { colorScheme }),
     ...(userAgent === undefined ? {} : { userAgent }),
     ...(proxy === undefined ? {} : { proxy }),
+    ...(locale === undefined ? {} : { locale }),
+    ...(timezone === undefined ? {} : { timezone }),
     ...(profileDir === undefined ? {} : { profileDir }),
     downloadsDir,
     ...(cookiesFile === undefined ? {} : { cookiesFile }),
   }
+}
+
+function resolveNativeBackend({ requested, config, launchOptions }) {
+  const choice = requested ?? config.nativeBackend ?? 'serve'
+  if (!NATIVE_BACKENDS.includes(choice)) throw new Error('options.backend must be "serve", "sdk", or "auto"')
+  const hasLocale = launchOptions.locale !== undefined || launchOptions.timezone !== undefined
+  const backend = choice === 'auto' ? (hasLocale ? 'serve' : 'sdk') : choice
+  if (backend === 'sdk' && hasLocale) {
+    throw new Error('locale/timezone launch options require the serve backend; use options.backend="serve" or remove them')
+  }
+  return backend
 }
 
 class SessionManager {
@@ -498,7 +533,8 @@ class NativeDeepWebManager {
   }
 
   async _create({ key, agentKey, cwd, sessionId, launchOptions }) {
-    const session = new NativeDeepWebSession({
+    const SessionClass = launchOptions.backend === 'sdk' ? SdkDeepWebSession : NativeDeepWebSession
+    const session = new SessionClass({
       id: sessionId,
       agentKey,
       cwd,
@@ -882,17 +918,17 @@ function nativeTool(manager, config) {
   const ctx = ctxFrom(manager)
   return {
     name: 'deepweb_native',
-    description: 'Preferred path for DeepWeb-native capabilities: full 22-method native DeepWeb CDP, separate from the Playwright compatibility bridge. Use for stroke/strokeBatch pen painting, clickPoint, captureViewportImage with grid, setInputFiles, setDownloadBehavior, native find/diff/fill, and other native spatial methods. Call native methods through action "call" using DeepWeb.* or bare method names; standard CDP domains stay on deepweb_browser action "cdp". Native file/download paths are workspace-guarded.',
+    description: 'Preferred path for DeepWeb-native capabilities, separate from the Playwright compatibility bridge. Two backends: serve (full 22-method native CDP: stroke/strokeBatch pen painting, clickPoint, captureViewportImage grid, setDownloadBehavior) and sdk (isolated Oasis SDK: events, auth/cookies, network rules, reactive watchers, frames, configure, dialogs, wait, history, eval/html, viewer, plus most native methods). Choose options.backend="sdk" or "serve"; the host default is configurable. Call native methods through action "call" using DeepWeb.* or bare method names; standard CDP domains stay on deepweb_browser action "cdp". SDK-only actions return a clear backend-unsupported error on serve sessions. Native file/download paths are workspace-guarded.',
     parameters: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: NATIVE_ACTIONS, description: 'launch/open/observe/find/capture/call/status/close.' },
+        action: { type: 'string', enum: NATIVE_ACTIONS, description: 'launch/open/observe/find/capture/call/status/close, plus SDK actions events/auth/network/watch/frames/configure/dialogs/wait/history/eval/html/load_html/viewer.' },
         sessionId: { type: 'string', description: 'Native session name, 1-40 characters. Default "default".' },
         url: { type: 'string', description: 'URL for launch/open. Required for a new native session.' },
         path: { type: 'string', description: 'Output path for action capture inside the session workspace.' },
         method: { type: 'string', description: 'Native CDP method for action call, e.g. DeepWeb.strokeBatch or strokeBatch. The DeepWeb.* alias and bare method names are both accepted.' },
         params: { type: 'object', additionalProperties: true, description: 'Parameters for observe/find/capture/call.' },
-        options: { type: 'object', additionalProperties: true, description: 'Launch options for launch/open: viewport{width,height}, headless, colorScheme, allowPrivateNetwork, profileDir, downloadsDir, cookiesFile, userAgent, proxy, strict.' },
+        options: { type: 'object', additionalProperties: true, description: 'Launch options for launch/open: viewport{width,height}, headless, colorScheme, allowPrivateNetwork, profileDir, downloadsDir, cookiesFile, userAgent, proxy, strict, backend (serve|sdk|auto), locale, timezone.' },
       },
       required: ['action'],
       additionalProperties: false,
@@ -913,7 +949,7 @@ function nativeTool(manager, config) {
       const agentKey = getAgentKey(exec)
       const cwd = getCwd(ctx, exec)
       const options = getOptions(args)
-      if (action === 'launch' || action === 'open') validateOptionKeys('deepweb_native', options, LAUNCH_OPTION_KEYS)
+      if (action === 'launch' || action === 'open') validateOptionKeys('deepweb_native', options, NATIVE_LAUNCH_OPTION_KEYS)
       else if (Object.keys(options).length > 0) throw new Error('options are accepted only for launch/open')
       const finish = result => cleanJson({ ...result, action, sessionId })
       const params = args.params === undefined ? {} : args.params
@@ -921,50 +957,145 @@ function nativeTool(manager, config) {
 
       if (action === 'status') {
         const existing = manager.get(agentKey, sessionId)
-        const active = Boolean(existing && !existing.dead && existing.ws?.readyState === 1)
+        const active = Boolean(existing?.isActive?.())
         return finish(active
-          ? { ok: true, active: true, text: `Native DeepWeb session "${sessionId}" is active.` }
+          ? { ok: true, active: true, backend: existing.backend, text: `Native DeepWeb session "${sessionId}" is active (${existing.backend} backend).` }
           : { ok: true, active: false, text: `No active native DeepWeb session "${sessionId}".` })
       }
       if (action === 'close') {
         return finish(await manager.close(agentKey, sessionId))
       }
       if (action === 'launch' || action === 'open') {
-        if (typeof args.url !== 'string' || args.url.trim().length === 0) throw new Error('launch/open requires a non-empty url')
-        const url = normalizeNavigableUrl(args.url)
-        const verdict = createDeepWebRequestPolicy({ blockedHostnames: config.blockedHostnames })({ url })
-        if (verdict !== 'allow') throw new Error(verdict?.reason ?? 'URL blocked by policy')
         let session = manager.get(agentKey, sessionId)
         if (session && session.dead) {
           await manager.close(agentKey, sessionId)
           session = undefined
         }
+        if (session) {
+          if (options.backend !== undefined) {
+            if (!NATIVE_BACKENDS.includes(options.backend)) throw new Error('options.backend must be "serve", "sdk", or "auto"')
+            if (options.backend !== 'auto' && options.backend !== session.backend) {
+              return finish({ ok: false, reason: 'backend-mismatch', text: `Session "${sessionId}" uses the ${session.backend} backend. Close it and launch a new session with options.backend="${options.backend}" to switch backends.` })
+            }
+          }
+          if (action === 'open') {
+            if (typeof args.url !== 'string' || args.url.trim().length === 0) throw new Error('open requires a non-empty url')
+            const url = normalizeNavigableUrl(args.url)
+            const verdict = createDeepWebRequestPolicy({ blockedHostnames: config.blockedHostnames })({ url })
+            if (verdict !== 'allow') throw new Error(verdict?.reason ?? 'URL blocked by policy')
+            try {
+              const result = await session.open(url)
+              return finish({ ok: true, text: `Native DeepWeb navigated to ${url}.`, result: safeJsonValue(redactDeepWebResult(result), config.maxOutputChars) })
+            } catch (error) {
+              return finish({ ok: false, reason: 'native-error', text: String(error?.message ?? error) })
+            }
+          }
+          return finish({ ok: true, active: true, backend: session.backend, text: `Native DeepWeb session "${sessionId}" is already active (${session.backend} backend).` })
+        }
+        let launchOptions
+        let backend
+        try {
+          launchOptions = await buildLaunchOptions({ ctx, exec, config, args, sessionId })
+          backend = resolveNativeBackend({ requested: options.backend, config, launchOptions })
+        } catch (error) {
+          return finish({ ok: false, reason: 'launch-failed', text: String(error?.message ?? error) })
+        }
+        if (action === 'open' && (typeof args.url !== 'string' || args.url.trim().length === 0)) throw new Error('open requires a non-empty url')
+        let url
+        if (typeof args.url === 'string' && args.url.trim().length > 0) {
+          url = normalizeNavigableUrl(args.url)
+          const verdict = createDeepWebRequestPolicy({ blockedHostnames: config.blockedHostnames })({ url })
+          if (verdict !== 'allow') throw new Error(verdict?.reason ?? 'URL blocked by policy')
+        } else if (action === 'launch' && backend !== 'sdk') {
+          throw new Error('launch requires a non-empty url for the serve backend; the SDK backend may launch without a URL')
+        }
         if (!session) {
           try {
-            const launchOptions = await buildLaunchOptions({ ctx, exec, config, args, sessionId })
-            launchOptions.url = url
+            launchOptions.backend = backend
+            if (url !== undefined) launchOptions.url = url
             session = await manager.getOrCreate({ agentKey, cwd, sessionId, launchOptions })
           } catch (error) {
             return finish({ ok: false, reason: 'launch-failed', text: String(error?.message ?? error) })
           }
-          if (action === 'open') return finish({ ok: true, active: true, text: `Opened native DeepWeb session "${sessionId}" at ${url}.` })
-          return finish({ ok: true, active: true, text: `Launched native DeepWeb session "${sessionId}" at ${url}.` })
+          const target = url ?? 'about:blank'
+          if (action === 'open') return finish({ ok: true, active: true, backend, text: `Opened native DeepWeb session "${sessionId}" at ${target} (${backend} backend).` })
+          return finish({ ok: true, active: true, backend, text: `Launched native DeepWeb session "${sessionId}" at ${target} (${backend} backend).` })
         }
-        if (action === 'open') {
-          try {
-            const result = await session.send('Page.navigate', { url })
-            return finish({ ok: true, text: `Native DeepWeb navigated to ${url}.`, result: safeJsonValue(redactDeepWebResult(result), config.maxOutputChars) })
-          } catch (error) {
-            return finish({ ok: false, reason: 'native-error', text: String(error?.message ?? error) })
-          }
-        }
-        return finish({ ok: true, active: true, text: `Native DeepWeb session "${sessionId}" is already active.` })
+        return finish({ ok: true, active: true, backend, text: `Native DeepWeb session "${sessionId}" is already active (${backend} backend).` })
       }
 
       const session = manager.get(agentKey, sessionId)
       if (!session) return finish({ ok: false, reason: 'no-session', text: `No active native DeepWeb session "${sessionId}". Call deepweb_native action "launch" first.` })
 
       try {
+        if (NATIVE_SDK_ACTIONS.has(action) && session.backend !== 'sdk') {
+          return finish({
+            ok: false,
+            reason: 'backend-unsupported',
+            text: `Action "${action}" requires the SDK backend. Session "${sessionId}" uses the serve backend. Close it and launch a new session with options.backend="sdk".`,
+          })
+        }
+        if (action === 'events') {
+          const result = await session.send('events', params)
+          return finish({ ok: true, text: truncateText(`SDK events:\n${JSON.stringify(result, null, 2)}`, config.maxOutputChars), result: safeJsonValue(result, config.maxOutputChars) })
+        }
+        if (action === 'auth') {
+          const result = await session.send('auth', params)
+          return finish({ ok: true, text: truncateText(`SDK auth:\n${JSON.stringify(result, null, 2)}`, config.maxOutputChars), result: safeJsonValue(result, config.maxOutputChars) })
+        }
+        if (action === 'network') {
+          const result = await session.send('network', params)
+          return finish({ ok: true, text: truncateText(`SDK network rules:\n${JSON.stringify(result, null, 2)}`, config.maxOutputChars), result: safeJsonValue(result, config.maxOutputChars) })
+        }
+        if (action === 'watch') {
+          const result = await session.send('watch', params)
+          return finish({ ok: true, text: truncateText(`SDK watchers:\n${JSON.stringify(result, null, 2)}`, config.maxOutputChars), result: safeJsonValue(result, config.maxOutputChars) })
+        }
+        if (action === 'frames') {
+          const result = await session.send('frames', params)
+          return finish({ ok: true, text: truncateText(`SDK frames:\n${JSON.stringify(result, null, 2)}`, config.maxOutputChars), result: safeJsonValue(result, config.maxOutputChars) })
+        }
+        if (action === 'configure') {
+          const result = await session.send('configure', params)
+          return finish({ ok: true, text: `SDK configuration applied:\n${JSON.stringify(result, null, 2)}`, result: safeJsonValue(result, config.maxOutputChars) })
+        }
+        if (action === 'dialogs') {
+          const result = await session.send('dialogs', params)
+          return finish({ ok: true, text: truncateText(`SDK dialogs:\n${JSON.stringify(result, null, 2)}`, config.maxOutputChars), result: safeJsonValue(result, config.maxOutputChars) })
+        }
+        if (action === 'wait') {
+          const result = await session.send('wait', params)
+          return finish({ ok: true, text: `SDK wait completed:\n${JSON.stringify(result, null, 2)}`, result: safeJsonValue(result, config.maxOutputChars) })
+        }
+        if (action === 'history') {
+          const result = await session.send('history', params)
+          return finish({ ok: true, text: `SDK history ${params.operation} completed.`, result: safeJsonValue(redactDeepWebResult(result), config.maxOutputChars) })
+        }
+        if (action === 'eval') {
+          if (typeof params.expression !== 'string') throw new Error('eval requires params.expression')
+          const result = await session.send('eval', params)
+          return finish({ ok: true, text: truncateText(`SDK eval returned:\n${JSON.stringify(result, null, 2)}`, config.maxOutputChars), result: safeJsonValue(redactDeepWebResult(result), config.maxOutputChars) })
+        }
+        if (action === 'html') {
+          const result = await session.send('html', params)
+          return finish({ ok: true, text: truncateText(String(result ?? ''), config.maxOutputChars), result: safeJsonValue(result, config.maxOutputChars) })
+        }
+        if (action === 'load_html') {
+          let actionParams = params
+          if (params.baseUrl !== undefined) {
+            if (typeof params.baseUrl !== 'string') throw new Error('params.baseUrl must be a string')
+            const baseUrl = normalizeNavigableUrl(params.baseUrl)
+            const verdict = createDeepWebRequestPolicy({ blockedHostnames: config.blockedHostnames })({ url: baseUrl })
+            if (verdict !== 'allow') throw new Error(verdict?.reason ?? 'baseUrl blocked by policy')
+            actionParams = { ...params, baseUrl }
+          }
+          const result = await session.send('load_html', actionParams)
+          return finish({ ok: true, text: 'SDK loaded inline HTML.', result: safeJsonValue(redactDeepWebResult(result), config.maxOutputChars) })
+        }
+        if (action === 'viewer') {
+          const result = await session.send('viewer', params)
+          return finish({ ok: true, text: result.visible ? 'SDK viewer shown.' : 'SDK viewer hidden.', result: safeJsonValue(result, config.maxOutputChars) })
+        }
         if (action === 'observe') {
           const result = redactDeepWebResult(await session.send('Oasis.observeSpatialScene', params))
           let text = `Native DeepWeb ${result.title ?? 'page'} — ${result.url ?? ''}\nrevision: ${result.revision ?? ''}\n${result.sketch ?? ''}`
@@ -1038,7 +1169,7 @@ export function apply(ctx, rawConfig) {
       {
         name: 'deepweb-browser',
         file: 'deepweb-browser.md',
-        description: 'Use first for the installed DeepWeb browser plugin: sessions, SDL observation, revision-locked actions, browser safety, and shared limits. Use deepweb_native for native DeepWeb CDP capabilities. Load task skills after this.',
+        description: 'Use first for the installed DeepWeb browser plugin: sessions, SDL observation, revision-locked actions, browser safety, and shared limits. Use deepweb_native for native serve CDP or isolated SDK capabilities. Load task skills after this.',
       },
       {
         name: 'deepweb-playwright-testing',
@@ -1093,7 +1224,7 @@ export function apply(ctx, rawConfig) {
       {
         name: 'deepweb-native',
         file: 'deepweb-native.md',
-        description: 'Preferred path for native DeepWeb capabilities: 22-method DeepWeb CDP through deepweb_native—stroke/strokeBatch pen painting, clickPoint, captureViewportImage grid, setInputFiles, setDownloadBehavior, and other native spatial methods. Load deepweb-browser first.',
+        description: 'Preferred path for native DeepWeb capabilities: deepweb_native has serve for the 22-method CDP surface (stroke/strokeBatch, clickPoint, grid capture) and sdk for events, auth, network rules, watchers, frames, configuration, and dialogs. Load deepweb-browser first.',
       },
     ].map(skill => ({
       ...skill,

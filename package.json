@@ -12,6 +12,7 @@
   "files": [
     "index.js",
     "bridge-child.mjs",
+    "sdk-oasis-child.mjs",
     "lib",
     "print-worker.mjs",
     "cordis.patch.yml",
@@ -30,8 +31,8 @@
   },
   "dependencies": {
     "@deepseek-ai/schemastery": "3.20.1",
-    "@oasiswww/browser": "0.1.0-prealpha.15",
-    "@oasiswww/playwright": "0.1.0-prealpha.13",
+    "@oasiswww/browser": "0.1.0-prealpha.18",
+    "@oasiswww/playwright": "0.1.0-prealpha.18",
     "markdown-it": "15.2.1",
     "pixelmatch": "8.0.0",
     "playwright-core": "1.66.1",
