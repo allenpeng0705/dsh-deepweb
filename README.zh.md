@@ -447,6 +447,7 @@ npm test
 - `docs/PHOTOPEA_NATIVE_PAINTING.md` — 原生 Photopea 绘画过程与产物。
 - `docs/ARCHITECTURE.md` — 进程模型、观察/控制流程、安全控制与设计说明。
 - `docs/VERIFICATION.md` — 自动化与实际环境验证记录。
+- `docs/OASIS_DEV_GUIDE_REVIEW.md` — Oasis 0.18 开发者指南审查与升级路线图。
 - `examples/photopea-native-prompt-brief.md` — 原生绘画简报。
 - `examples/photopea-native-painting-report.md` — 原生绘画方法、笔触统计与验证。
 - `OASIS_LICENSE.md` — Oasis Pre-Alpha Proprietary Evaluation & Binary License 完整文本。

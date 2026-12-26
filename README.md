@@ -441,6 +441,7 @@ The verification record also includes the native 583-stroke Photopea painting (n
 - `docs/PHOTOPEA_NATIVE_PAINTING.md` — native Photopea painting process and artifacts.
 - `docs/ARCHITECTURE.md` — process model, observation/control flow, safety controls, and design notes.
 - `docs/VERIFICATION.md` — automated and live verification record.
+- `docs/OASIS_DEV_GUIDE_REVIEW.md` — Oasis 0.18 developer-guide review and upgrade roadmap.
 - `examples/photopea-native-prompt-brief.md` — native painting brief.
 - `examples/photopea-native-painting-report.md` — native painting methods, stroke tally, and verification.
 - `OASIS_LICENSE.md` — the full Oasis Pre-Alpha Proprietary Evaluation & Binary License.
